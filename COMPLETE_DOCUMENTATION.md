@@ -6,6 +6,33 @@
 
 <!-- NEW ENTRIES GO HERE. DO NOT EDIT BELOW THIS LINE -->
 
+### [0.2.3] — 2025-12-22 {#v0-2-3}
+
+**Summary**: Full Vertical Slice Implementation (Auth, Verification, Create Sighting, My Sightings).
+
+**Changes**:
+
+- **Authentication**: Added email/password registration with automatic profile creation and 8-char verification tokens.
+- **Verification**: Implemented `VerifiedGuard` requiring email verification for sightings and media actions.
+- **User Profiles**: Added `user_profiles` entity with consolidated `social_links` JSONB and India-only state validation.
+- **Metadata APIs**: Created `SpeciesModule` and `PlacesModule` to hydrate mobile forms with real species, parks, and gates.
+- **Sighting Logic**: Enhanced POST `/sightings` to handle PA/Gate/Session logic and private PostGIS storage.
+- **Privacy**: Enforced global stripping of `raw_lat`, `raw_lng`, and `raw_point` from all public/owner API responses.
+- **Mobile**: Implemented functional `RegisterScreen`, `LoginScreen`, `VerifyScreen`, and enhanced `AddSightingScreen`.
+- **Mobile CI**: Added placeholder tests and updated assets directory to pass GitHub Actions.
+
+**Files touched**:
+
+- `services/api/src/auth/*`
+- `services/api/src/users/*`
+- `services/api/src/sightings/*`
+- `services/api/src/species/*`
+- `services/api/src/places/*`
+- `apps/mobile/lib/*`
+- `COMPLETE_DOCUMENTATION.md`
+
+**PR Link**: [https://github.com/aneel3692001/wildlog/pull/41](https://github.com/aneel3692001/wildlog/pull/41)
+
 ### [0.2.2] — 2025-12-22 {#v0-2-2}
 
 **Summary**: Routine dependency maintenance.
