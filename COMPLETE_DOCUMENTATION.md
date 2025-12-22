@@ -253,7 +253,7 @@ For EVERY change (code, infra, docs):
 
 - `COMPLETE_DOCUMENTATION.md`
 
-**PR Link**: [TBD]
+**PR Link**: [https://github.com/aneel3692001/wildlog/pull/26](https://github.com/aneel3692001/wildlog/pull/26)
 
 ### [0.1.3] - 2025-12-22
 
