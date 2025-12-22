@@ -167,10 +167,10 @@ To run checks locally:
 
 ### 17.1 Version History Discipline
 
-- Every entry in "## 19. Version History / Changelog" MUST correspond to a real GitHub PR.
-- The "PR Link" field MUST contain an actual GitHub PR URL.
-- Entries with "TBD" are NOT allowed going forward.
-- Version entries must be appended ONLY AFTER the PR is created.
+- Every PR MUST include release notes in `COMPLETE_DOCUMENTATION.md`.
+- A Version entry is added ONLY AFTER the Pull Request has been created on GitHub.
+- The "PR Link" field MUST contain the actual GitHub PR URL (no "TBD").
+- Entries in "## 19. Version History / Changelog" must be chronological, with the LATEST entries appearing at the top.
 
 ### 17.2 Push & Release Workflow (MANDATORY)
 
