@@ -49,6 +49,7 @@ class MySightingsScreen extends ConsumerWidget {
                       : "Unknown Location");
 
               return Card(
+                // ignore: deprecated_member_use
                 color: Colors.white.withOpacity(0.05),
                 child: ListTile(
                   title: Text(species,

@@ -33,6 +33,7 @@ class SightingCard extends StatelessWidget {
                 : Container(
                     height: 200,
                     width: double.infinity,
+                    // ignore: deprecated_member_use
                     color: Colors.white.withOpacity(0.05),
                     child: const Icon(Icons.photo,
                         color: Colors.white24, size: 48),
