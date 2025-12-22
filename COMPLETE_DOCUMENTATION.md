@@ -220,7 +220,7 @@ For EVERY change (code, infra, docs):
 - `infra/docker-compose.yml`
 - `COMPLETE_DOCUMENTATION.md`
 
-**PR Link**: [TBD]
+**PR Link**: [https://github.com/aneel3692001/wildlog/pull/1](https://github.com/aneel3692001/wildlog/pull/1)
 
 ### [0.1.0] - 2025-12-22
 
