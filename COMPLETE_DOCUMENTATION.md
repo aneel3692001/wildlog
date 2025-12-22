@@ -6,6 +6,107 @@
 
 <!-- NEW ENTRIES GO HERE. DO NOT EDIT BELOW THIS LINE -->
 
+### [0.2.5] — 2025-12-23 {#v0-2-5}
+
+**Summary**: Milestone 5 — Protected Area Logic (Park → Gate → Session) Implementation.
+
+**Backend Changes**:
+
+- **Places Read APIs**:
+  - `GET /api/v1/places/protected-areas`: Returns authenticated list of parks.
+  - `GET /api/v1/places/protected-areas/:id/gates`: Returns gates for a specific area.
+  - Added field filtering to ensure no geometry/boundary data is leaked.
+- **Sighting Enforcement**:
+  - **Protected Area Rules**: Mandatory `protectedAreaId`, `gateId`, and `safariSession` for PA sightings.
+  - **Outside Rules**: Mandatory `latitude`/`longitude` for outside sightings.
+  - **Boundary Safety Check**: Rejects outside sightings if coordinates fall inside any Protected Area boundary.
+  - **Labeling**: Implemented automatic generation of `publicAreaLabel` (e.g., "Kanha • Mukki • Morning") for PA sightings.
+  - **Grid Privacy**: Implemented 10km deterministic grid SNAP for outside sightings (`publicGridId`).
+- **Privacy Hardening**:
+  - Expanded `PrivacyInterceptor` to strip `boundary`, `location`, and `geometry` fields globally.
+
+**Mobile Changes**:
+
+- **Location Type Selector**: Added toggle between "Inside Protected Area" and "Outside Protected Area".
+- **Conditional UI**:
+  - Inside: Dropdowns for Park, Gate, and Safari Session.
+  - Outside: "Get My Location" button with real GPS fetching (via `geolocator`).
+- **Response Handling**: Updated `MySightingsScreen` to display the new coarse `publicAreaLabel`.
+
+**Files touched**:
+
+- `services/api/src/places/places.controller.ts`
+- `services/api/src/places/places.service.ts`
+- `services/api/src/sightings/sightings.service.ts`
+- `services/api/src/sightings/entities/sighting.entity.ts`
+- `services/api/src/sightings/dto/sighting.dto.ts`
+- `services/api/src/common/interceptors/privacy.interceptor.ts`
+- `apps/mobile/lib/screens/add_sighting_screen.dart`
+- `apps/mobile/lib/screens/my_sightings_screen.dart`
+- `COMPLETE_DOCUMENTATION.md`
+
+**PR Link**: [https://github.com/aneel3692001/wildlog/pull/43](https://github.com/aneel3692001/wildlog/pull/43)
+
+### [0.2.4] — 2025-12-23 {#v0-2-4}
+
+**Summary**: Stabilization and Hardening of MVP Slice.
+
+**Changes**:
+
+- **Auth Hardening**:
+  - Integrated `@nestjs/throttler` for rate-limiting on registration (5/min) and login (5/min).
+  - Added security logging for failed login attempts and registration rejections.
+- **Sighting API Hardening**:
+  - Added strict validation for `speciesId` existence before record creation.
+  - Implemented checks for future-dated sightings and coordinate range validation.
+  - Added logging for rejected sighting attempts.
+- **Privacy Assurance**:
+  - Created `PrivacyInterceptor` (Global) as a last-line of defense to strip `raw_lat`, `raw_lng`, and `raw_point` from all outgoing responses.
+- **Error Handling & Observability**:
+  - Implemented a unified `AllExceptionsFilter` for clean, non-leaky error responses.
+  - Added `LoggingInterceptor` for standardized request/response duration monitoring.
+- **Testing**:
+  - Added unit and stabilization tests for `PrivacyInterceptor`, `AuthService`, and `SightingsService`.
+
+**Files touched**:
+
+- `services/api/src/common/*`
+- `services/api/src/auth/auth.service.ts`
+- `services/api/src/auth/auth.controller.ts`
+- `services/api/src/sightings/sightings.service.ts`
+- `services/api/src/main.ts`
+- `services/api/src/app.module.ts`
+- `COMPLETE_DOCUMENTATION.md`
+
+**PR Link**: [https://github.com/aneel3692001/wildlog/pull/42](https://github.com/aneel3692001/wildlog/pull/42)
+
+### [0.2.3] — 2025-12-22 {#v0-2-3}
+
+**Summary**: Full Vertical Slice Implementation (Auth, Verification, Create Sighting, My Sightings).
+
+**Changes**:
+
+- **Authentication**: Added email/password registration with automatic profile creation and 8-char verification tokens.
+- **Verification**: Implemented `VerifiedGuard` requiring email verification for sightings and media actions.
+- **User Profiles**: Added `user_profiles` entity with consolidated `social_links` JSONB and India-only state validation.
+- **Metadata APIs**: Created `SpeciesModule` and `PlacesModule` to hydrate mobile forms with real species, parks, and gates.
+- **Sighting Logic**: Enhanced POST `/sightings` to handle PA/Gate/Session logic and private PostGIS storage.
+- **Privacy**: Enforced global stripping of `raw_lat`, `raw_lng`, and `raw_point` from all public/owner API responses.
+- **Mobile**: Implemented functional `RegisterScreen`, `LoginScreen`, `VerifyScreen`, and enhanced `AddSightingScreen`.
+- **Mobile CI**: Added placeholder tests and updated assets directory to pass GitHub Actions.
+
+**Files touched**:
+
+- `services/api/src/auth/*`
+- `services/api/src/users/*`
+- `services/api/src/sightings/*`
+- `services/api/src/species/*`
+- `services/api/src/places/*`
+- `apps/mobile/lib/*`
+- `COMPLETE_DOCUMENTATION.md`
+
+**PR Link**: [https://github.com/aneel3692001/wildlog/pull/41](https://github.com/aneel3692001/wildlog/pull/41)
+
 ### [0.2.2] — 2025-12-22 {#v0-2-2}
 
 **Summary**: Routine dependency maintenance.

@@ -50,15 +50,4 @@ export class StorageService implements OnModuleInit {
   async getObjectStream(bucket: string, key: string) {
     return this.minioClient.getObject(bucket, key);
   }
-
-  async uploadFile(fileName: string, file: Buffer, mimeType: string) {
-    await this.minioClient.putObject(this.mediaBucket, fileName, file, file.length, {
-      'Content-Type': mimeType,
-    });
-    return `${this.mediaBucket}/${fileName}`;
-  }
-
-  getFileUrl(fileName: string) {
-    return `/api/v1/media/stream?key=${fileName}`;
-  }
 }

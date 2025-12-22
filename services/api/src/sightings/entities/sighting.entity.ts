@@ -1,8 +1,9 @@
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, CreateDateColumn, UpdateDateColumn, Index, JoinColumn } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, OneToMany, CreateDateColumn, UpdateDateColumn, Index, JoinColumn } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
 import { Species } from '../../species/entities/species.entity';
 import { ProtectedArea } from '../../places/entities/protected-area.entity';
 import { Gate } from '../../places/entities/gate.entity';
+import { Media } from './media.entity';
 
 export enum SightingLocationType {
   PROTECTED_AREA = 'PROTECTED_AREA',
@@ -11,7 +12,10 @@ export enum SightingLocationType {
 
 export enum SafariSession {
   MORNING = 'MORNING',
+  AFTERNOON = 'AFTERNOON',
   EVENING = 'EVENING',
+  NIGHT = 'NIGHT',
+  FULL_DAY = 'FULL_DAY',
 }
 
 @Entity('sightings')
@@ -55,11 +59,11 @@ export class Sighting {
 
   @ManyToOne(() => ProtectedArea, { nullable: true })
   @JoinColumn({ name: 'protected_area_id' })
-  protectedArea: ProtectedArea;
+  protectedArea: ProtectedArea | null;
 
   @ManyToOne(() => Gate, { nullable: true })
   @JoinColumn({ name: 'gate_id' })
-  gate: Gate;
+  gate: Gate | null;
 
   @Column({
     name: 'safari_session',
@@ -67,7 +71,7 @@ export class Sighting {
     enum: SafariSession,
     nullable: true,
   })
-  safariSession: SafariSession;
+  safariSession: SafariSession | null;
 
   @Column({ name: 'raw_lat', type: 'double precision', nullable: true })
   rawLat: number;
@@ -86,7 +90,7 @@ export class Sighting {
   rawPoint: any;
 
   @Column({ name: 'public_grid_id', nullable: true })
-  publicGridId: string;
+  publicGridId: string | null;
 
   @Column({ name: 'public_area_label', nullable: true })
   publicAreaLabel: string; // e.g., "Kanha - Khatia - Morning"
@@ -96,6 +100,9 @@ export class Sighting {
 
   @Column({ name: 'is_verified', default: false })
   isVerified: boolean;
+
+  @OneToMany(() => Media, (media) => media.sighting)
+  media: Media[];
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
