@@ -6,7 +6,7 @@
 
 <!-- NEW ENTRIES GO HERE. DO NOT EDIT BELOW THIS LINE -->
 
-### [0.2.2] - 2025-12-22
+### [0.2.2] — 2025-12-22 {#v0-2-2}
 
 **Summary**: Routine dependency maintenance.
 
@@ -22,7 +22,7 @@
 - [https://github.com/aneel3692001/wildlog/pull/29](https://github.com/aneel3692001/wildlog/pull/29)
 - [https://github.com/aneel3692001/wildlog/pull/30](https://github.com/aneel3692001/wildlog/pull/30)
 
-### [0.2.1] - 2025-12-22
+### [0.2.1] — 2025-12-22 {#v0-2-1}
 
 **Summary**: Finalized MVP Database Schema with PostGIS support and conservation rules.
 
@@ -47,7 +47,7 @@
 
 **PR Link**: [https://github.com/aneel3692001/wildlog/pull/31](https://github.com/aneel3692001/wildlog/pull/31)
 
-### [0.2.0] - 2025-12-22
+### [0.2.0] — 2025-12-22 {#v0-2-0}
 
 **Summary**: Implemented secure MinIO presigned upload flow with server-side sanitization.
 
@@ -70,7 +70,7 @@
 
 **PR Link**: [https://github.com/aneel3692001/wildlog/pull/27](https://github.com/aneel3692001/wildlog/pull/27)
 
-### [0.1.4] - 2025-12-22
+### [0.1.4] — 2025-12-22 {#v0-1-4}
 
 **Summary**: Locked MVP scope and defined build milestones.
 
@@ -86,7 +86,7 @@
 
 **PR Link**: [https://github.com/aneel3692001/wildlog/pull/26](https://github.com/aneel3692001/wildlog/pull/26)
 
-### [0.1.3] - 2025-12-22
+### [0.1.3] — 2025-12-22 {#v0-1-3}
 
 **Summary**: Fixed CODEOWNERS and tightened release discipline.
 
@@ -103,7 +103,7 @@
 
 **PR Link**: [https://github.com/aneel3692001/wildlog/pull/24](https://github.com/aneel3692001/wildlog/pull/24)
 
-### [0.1.2] - 2025-12-22
+### [0.1.2] — 2025-12-22 {#v0-1-2}
 
 **Summary**: Added Auto-merge guidance to governance.
 
@@ -118,7 +118,7 @@
 
 **PR Link**: [https://github.com/aneel3692001/wildlog/pull/23](https://github.com/aneel3692001/wildlog/pull/23)
 
-### [0.1.1] - 2025-12-22
+### [0.1.1] — 2025-12-22 {#v0-1-1}
 
 **Summary**: Initialized CI/CD and repository hygiene.
 
@@ -141,7 +141,7 @@
 
 **PR Link**: [https://github.com/aneel3692001/wildlog/pull/1](https://github.com/aneel3692001/wildlog/pull/1)
 
-### [0.1.0] - 2025-12-22
+### [0.1.0] — 2025-12-22 {#v0-1-0}
 
 **Summary**: Initial Project Scaffolding.
 
