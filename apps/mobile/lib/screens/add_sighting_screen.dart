@@ -99,6 +99,7 @@ class _AddSightingScreenState extends ConsumerState<AddSightingScreen> {
               title: const Text('Inside Protected Area?'),
               subtitle: const Text('National Parks, Sanctuaries, etc.'),
               value: _isInsidePark,
+              // ignore: deprecated_member_use
               activeColor: const Color(0xFF40916C),
               onChanged: (val) => setState(() => _isInsidePark = val),
             ),

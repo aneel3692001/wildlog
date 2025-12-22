@@ -1,0 +1,11 @@
+<svg width="800" height="80" viewBox="0 0 800 80" xmlns="http://www.w3.org/2000/svg">
+  <rect width="800" height="80" fill="#0a1f16"/>
+  
+  <!-- Boundary/Shield Metaphor -->
+  <path d="M400 15 L430 25 V45 C430 60, 400 70, 400 70 C400 70, 370 60, 370 45 V25 L400 15 Z" fill="none" stroke="#a67c52" stroke-width="2.5"/>
+  <path d="M50 40 H350 M450 40 H750" stroke="#1b4332" stroke-width="2"/>
+  
+  <!-- Reinforcement -->
+  <line x1="380" y1="35" x2="420" y2="35" stroke="#a67c52" stroke-width="1" opacity="0.6"/>
+  <line x1="380" y1="45" x2="420" y2="45" stroke="#a67c52" stroke-width="1" opacity="0.6"/>
+</svg>
