@@ -1,5 +1,5 @@
-import { Entity, Column, PrimaryGeneratedColumn, OneToMany, CreateDateColumn, UpdateDateColumn } from 'typeorm';
-import { ProtectedAreaGate } from './protected-area-gate.entity';
+import { Entity, Column, PrimaryGeneratedColumn, OneToMany, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Gate } from './gate.entity';
 
 @Entity('protected_areas')
 export class ProtectedArea {
@@ -10,8 +10,12 @@ export class ProtectedArea {
   name: string;
 
   @Column()
+  type: string; // National Park, Sanctuary, etc.
+
+  @Column()
   state: string;
 
+  @Index({ spatial: true })
   @Column({
     type: 'geometry',
     spatialFeatureType: 'MultiPolygon',
@@ -20,12 +24,12 @@ export class ProtectedArea {
   })
   boundary: any;
 
-  @OneToMany('ProtectedAreaGate', 'protectedArea')
-  gates: ProtectedAreaGate[];
+  @OneToMany(() => Gate, (gate) => gate.protectedArea)
+  gates: Gate[];
 
-  @CreateDateColumn()
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 }

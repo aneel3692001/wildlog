@@ -118,6 +118,8 @@ class _AddSightingScreenState extends ConsumerState<AddSightingScreen> {
             ElevatedButton(
               onPressed: () {
                 // Submit logic
+                print(
+                    'Logging sighting: $_selectedSpecies at $_selectedPark/$_selectedGate');
               },
               style: ElevatedButton.styleFrom(
                 minimumSize: const Size(double.infinity, 56),

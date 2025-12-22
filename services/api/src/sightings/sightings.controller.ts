@@ -3,6 +3,7 @@ import { ApiTags, ApiOperation, ApiBearerAuth, ApiConsumes, ApiBody } from '@nes
 import { FileInterceptor } from '@nestjs/platform-express';
 import { SightingsService } from './sightings.service';
 import { CreateSightingDto } from './dto/sighting.dto';
+import { PresignUploadDto, ConfirmUploadDto } from './dto/media-upload.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 @ApiTags('sightings')
@@ -32,6 +33,26 @@ export class SightingsController {
   @ApiOperation({ summary: 'Upload media for a sighting' })
   uploadMedia(@Param('id') id: string, @UploadedFile() file: Express.Multer.File) {
     return this.sightingsService.addMedia(id, file);
+  }
+
+  @Post(':id/media/presign')
+  @ApiOperation({ summary: 'Get presigned URL for media upload' })
+  presignMedia(
+    @Param('id') id: string,
+    @Body() dto: PresignUploadDto,
+    @Request() req,
+  ) {
+    return this.sightingsService.presignMedia(id, dto, req.user);
+  }
+
+  @Post(':id/media/confirm')
+  @ApiOperation({ summary: 'Confirm media upload' })
+  confirmMedia(
+    @Param('id') id: string,
+    @Body() dto: ConfirmUploadDto,
+    @Request() req,
+  ) {
+    return this.sightingsService.confirmMedia(id, dto, req.user);
   }
 
   @Get('my')

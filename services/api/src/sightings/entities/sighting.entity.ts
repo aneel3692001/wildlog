@@ -1,8 +1,18 @@
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, CreateDateColumn, UpdateDateColumn, Index, JoinColumn } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
 import { Species } from '../../species/entities/species.entity';
 import { ProtectedArea } from '../../places/entities/protected-area.entity';
-import { ProtectedAreaGate } from '../../places/entities/protected-area-gate.entity';
+import { Gate } from '../../places/entities/gate.entity';
+
+export enum SightingLocationType {
+  PROTECTED_AREA = 'PROTECTED_AREA',
+  NON_PROTECTED = 'NON_PROTECTED',
+}
+
+export enum SafariSession {
+  MORNING = 'MORNING',
+  EVENING = 'EVENING',
+}
 
 @Entity('sightings')
 export class Sighting {
@@ -10,49 +20,86 @@ export class Sighting {
   id: string;
 
   @ManyToOne(() => User)
+  @JoinColumn({ name: 'user_id' })
   user: User;
 
   @ManyToOne(() => Species)
+  @JoinColumn({ name: 'species_id' })
   species: Species;
 
   @Column({ default: 1 })
   count: number;
 
-  @Column({ type: 'simple-array', nullable: true })
+  @Column({ nullable: true })
+  sex: string;
+
+  @Column({ name: 'age_class', nullable: true })
+  ageClass: string;
+
+  @Column({ name: 'behavior_tags', type: 'simple-array', nullable: true })
   behaviorTags: string[];
 
-  @Column({ type: 'timestamp' })
+  @Index()
+  @Column({ name: 'observed_at', type: 'timestamp with time zone' })
   observedAt: Date;
 
   @Column({ type: 'text', nullable: true })
   notes: string;
 
   @Column({
+    name: 'location_type',
+    type: 'enum',
+    enum: SightingLocationType,
+  })
+  locationType: SightingLocationType;
+
+  @ManyToOne(() => ProtectedArea, { nullable: true })
+  @JoinColumn({ name: 'protected_area_id' })
+  protectedArea: ProtectedArea;
+
+  @ManyToOne(() => Gate, { nullable: true })
+  @JoinColumn({ name: 'gate_id' })
+  gate: Gate;
+
+  @Column({
+    name: 'safari_session',
+    type: 'enum',
+    enum: SafariSession,
+    nullable: true,
+  })
+  safariSession: SafariSession;
+
+  @Column({ name: 'raw_lat', type: 'double precision', nullable: true })
+  rawLat: number;
+
+  @Column({ name: 'raw_lng', type: 'double precision', nullable: true })
+  rawLng: number;
+
+  @Index({ spatial: true })
+  @Column({
+    name: 'raw_point',
     type: 'geometry',
     spatialFeatureType: 'Point',
     srid: 4326,
     nullable: true,
   })
-  location: any; // Raw GPS captured automatically
+  rawPoint: any;
 
-  @Column({ default: false })
-  isInsideProtectedArea: boolean;
+  @Column({ name: 'public_grid_id', nullable: true })
+  publicGridId: string;
 
-  @ManyToOne(() => ProtectedArea, { nullable: true })
-  protectedArea: ProtectedArea;
+  @Column({ name: 'public_area_label', nullable: true })
+  publicAreaLabel: string; // e.g., "Kanha - Khatia - Morning"
 
-  @ManyToOne(() => ProtectedAreaGate, { nullable: true })
-  protectedAreaGate: ProtectedAreaGate;
+  @Column({ name: 'is_inside_protected_area', default: false })
+  isInsideProtectedArea: boolean; // Legacy but matching previous logic
 
-  @Column({ nullable: true })
-  safariSession: string; // morning | evening
-
-  @Column({ default: false })
+  @Column({ name: 'is_verified', default: false })
   isVerified: boolean;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 }

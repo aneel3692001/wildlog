@@ -1,8 +1,8 @@
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, CreateDateColumn, UpdateDateColumn, JoinColumn } from 'typeorm';
 import { ProtectedArea } from './protected-area.entity';
 
-@Entity('protected_area_gates')
-export class ProtectedAreaGate {
+@Entity('gates')
+export class Gate {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
@@ -10,6 +10,7 @@ export class ProtectedAreaGate {
   name: string;
 
   @ManyToOne(() => ProtectedArea, (pa) => pa.gates, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'protected_area_id' })
   protectedArea: ProtectedArea;
 
   @Column({
@@ -20,9 +21,9 @@ export class ProtectedAreaGate {
   })
   location: any;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 }

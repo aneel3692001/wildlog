@@ -16,7 +16,7 @@ export class UsersService {
   findOneByEmail(email: string): Promise<User | null> {
     return this.usersRepository.findOne({
       where: { email },
-      select: ['id', 'email', 'password', 'role', 'isEmailVerified'],
+      select: ['id', 'email', 'passwordHash', 'role', 'isVerified'],
     });
   }
 

@@ -17,6 +17,16 @@ export class CreateSightingDto {
   @IsOptional()
   behaviorTags?: string[];
 
+  @ApiProperty({ required: false })
+  @IsString()
+  @IsOptional()
+  sex?: string;
+
+  @ApiProperty({ required: false })
+  @IsString()
+  @IsOptional()
+  ageClass?: string;
+
   @ApiProperty()
   @IsDateString()
   observedAt: string;
