@@ -223,7 +223,23 @@ To run checks locally:
 - The "PR Link" field MUST contain the actual GitHub PR URL (no "TBD").
 - Entries in "## 19. Version History / Changelog" must be chronological, with the LATEST entries appearing at the top.
 
-### 17.2 Push & Release Workflow (MANDATORY)
+### 17.2 PR Hygiene Rules
+
+1. One feature per PR.
+2. No mixed API + Mobile + Docs in the same PR unless explicitly requested.
+3. Every PR must update `COMPLETE_DOCUMENTATION.md` + a changelog entry in the same file.
+4. If scope drifts, stop and open a new PR.
+
+### 17.3 Changelog Format (COMPLETE_DOCUMENTATION.md only)
+
+- The changelog lives only in `COMPLETE_DOCUMENTATION.md`.
+- Each entry must include:
+  - Version
+  - Date (YYYY-MM-DD)
+  - Summary bullets
+  - PR link
+
+### 17.4 Push & Release Workflow (MANDATORY)
 
 For EVERY change (code, infra, docs):
 
@@ -235,7 +251,7 @@ For EVERY change (code, infra, docs):
    - Append a new version entry in `COMPLETE_DOCUMENTATION.md`.
    - Include: Version (SemVer), Date, Summary, Bullet list of changes, Files touched, and PR link.
 
-### 17.3 Version Ownership
+### 17.5 Version Ownership
 
 - Contributors may propose changes.
 - Version numbers are controlled by the project owner.
