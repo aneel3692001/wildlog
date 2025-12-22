@@ -8,6 +8,8 @@ import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { DatabaseModule } from './database/database.module';
 import { SightingsModule } from './sightings/sightings.module';
+import { SpeciesModule } from './species/species.module';
+import { PlacesModule } from './places/places.module';
 import { StorageModule } from './storage/storage.module';
 import { MediaController } from './media/media.controller';
 
@@ -45,6 +47,8 @@ import { MediaController } from './media/media.controller';
     UsersModule,
     DatabaseModule,
     SightingsModule,
+    SpeciesModule,
+    PlacesModule,
     StorageModule,
   ],
   controllers: [AppController, MediaController],

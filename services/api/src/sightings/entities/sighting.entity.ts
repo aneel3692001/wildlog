@@ -1,8 +1,9 @@
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, CreateDateColumn, UpdateDateColumn, Index, JoinColumn } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, OneToMany, CreateDateColumn, UpdateDateColumn, Index, JoinColumn } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
 import { Species } from '../../species/entities/species.entity';
 import { ProtectedArea } from '../../places/entities/protected-area.entity';
 import { Gate } from '../../places/entities/gate.entity';
+import { Media } from './media.entity';
 
 export enum SightingLocationType {
   PROTECTED_AREA = 'PROTECTED_AREA',
@@ -11,7 +12,10 @@ export enum SightingLocationType {
 
 export enum SafariSession {
   MORNING = 'MORNING',
+  AFTERNOON = 'AFTERNOON',
   EVENING = 'EVENING',
+  NIGHT = 'NIGHT',
+  FULL_DAY = 'FULL_DAY',
 }
 
 @Entity('sightings')
@@ -96,6 +100,9 @@ export class Sighting {
 
   @Column({ name: 'is_verified', default: false })
   isVerified: boolean;
+
+  @OneToMany(() => Media, (media) => media.sighting)
+  media: Media[];
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

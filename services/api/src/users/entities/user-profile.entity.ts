@@ -22,17 +22,8 @@ export class UserProfile {
   @Column({ type: 'text', nullable: true })
   bio: string;
 
-  @Column({ nullable: true })
-  instagramUrl: string;
-
-  @Column({ nullable: true })
-  youtubeUrl: string;
-
-  @Column({ nullable: true })
-  xUrl: string;
-
-  @Column({ nullable: true })
-  websiteUrl: string;
+  @Column({ name: 'social_links', type: 'jsonb', nullable: true })
+  socialLinks: Record<string, string>;
 
   @Column({ default: false })
   isVerified: boolean;

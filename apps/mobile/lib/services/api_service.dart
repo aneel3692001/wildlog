@@ -23,6 +23,17 @@ class ApiService {
   }
 
   // Auth Methods
+  Future<Map<String, dynamic>> register(Map<String, dynamic> data) async {
+    final response = await _dio.post('/api/v1/auth/register', data: data);
+    return response.data;
+  }
+
+  Future<Map<String, dynamic>> verify(String token) async {
+    final response =
+        await _dio.post('/api/v1/auth/verify', data: {'token': token});
+    return response.data;
+  }
+
   Future<Map<String, dynamic>> login(String email, String password) async {
     final response = await _dio.post('/api/v1/auth/login', data: {
       'email': email,
@@ -33,14 +44,35 @@ class ApiService {
     return response.data;
   }
 
+  Future<void> logout() async {
+    await _storage.delete(key: 'auth_token');
+  }
+
   // Sighting Methods
   Future<List<dynamic>> getMySightings() async {
-    final response = await _dio.get('/api/v1/sightings/mine');
+    final response = await _dio.get('/api/v1/sightings/my');
     return response.data;
   }
 
   Future<Map<String, dynamic>> createSighting(Map<String, dynamic> data) async {
     final response = await _dio.post('/api/v1/sightings', data: data);
+    return response.data;
+  }
+
+  // Metadata Methods
+  Future<List<dynamic>> getSpecies() async {
+    final response = await _dio.get('/api/v1/species');
+    return response.data;
+  }
+
+  Future<List<dynamic>> getProtectedAreas() async {
+    final response = await _dio.get('/api/v1/places/protected-areas');
+    return response.data;
+  }
+
+  Future<List<dynamic>> getGates(String paId) async {
+    final response =
+        await _dio.get('/api/v1/places/protected-areas/$paId/gates');
     return response.data;
   }
 

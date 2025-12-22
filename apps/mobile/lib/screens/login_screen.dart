@@ -20,9 +20,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() => _isLoading = true);
     try {
       await ref.read(apiServiceProvider).login(
-        _emailController.text,
-        _passwordController.text,
-      );
+            _emailController.text,
+            _passwordController.text,
+          );
       if (mounted) context.go('/');
     } catch (e) {
       if (mounted) {
@@ -81,6 +81,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: _isLoading
                   ? const CircularProgressIndicator()
                   : const Text('Login'),
+            ),
+            const SizedBox(height: 16),
+            TextButton(
+              onPressed: () => context.push('/register'),
+              child: const Text('Don\'t have an account? Register'),
             ),
           ],
         ),
