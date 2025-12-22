@@ -23,7 +23,7 @@ export class AuthService {
 
     const user = await this.usersService.create({
       email: registerDto.email,
-      password: hashedPassword,
+      passwordHash: hashedPassword,
       emailVerificationToken: verificationToken,
     });
 
@@ -48,12 +48,12 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const isPasswordValid = await bcrypt.compare(loginDto.password, user.password);
+    const isPasswordValid = await bcrypt.compare(loginDto.password, user.passwordHash);
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    if (!user.isEmailVerified) {
+    if (!user.isVerified) {
       throw new UnauthorizedException('Please verify your email first');
     }
 
@@ -69,12 +69,12 @@ export class AuthService {
       throw new BadRequestException('Invalid or expired verification token');
     }
 
-    if (user.isEmailVerified) {
+    if (user.isVerified) {
       return { message: 'Email already verified' };
     }
 
     await this.usersService.update(user.id, {
-      isEmailVerified: true,
+      isVerified: true,
       emailVerificationToken: null,
     });
 

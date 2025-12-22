@@ -3,12 +3,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
-import { Sighting } from './entities/sighting.entity';
-import { SightingMedia, MediaStatus } from './entities/sighting-media.entity';
+import { Sighting, SightingLocationType, SafariSession } from './entities/sighting.entity';
+import { Media, ProcessingStatus } from './entities/media.entity';
 import { HotspotAggregate } from './entities/hotspot-aggregate.entity';
 import { CreateSightingDto } from './dto/sighting.dto';
 import { PresignUploadDto, ConfirmUploadDto } from './dto/media-upload.dto';
-import { User } from '../users/entities/user.entity';
 import { StorageService } from '../storage/storage.service';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -17,8 +16,8 @@ export class SightingsService {
   constructor(
     @InjectRepository(Sighting)
     private sightingsRepo: Repository<Sighting>,
-    @InjectRepository(SightingMedia)
-    private mediaRepo: Repository<SightingMedia>,
+    @InjectRepository(Media)
+    private mediaRepo: Repository<Media>,
     @InjectRepository(HotspotAggregate)
     private hotspotRepo: Repository<HotspotAggregate>,
     @InjectQueue('media-processing')
@@ -42,14 +41,23 @@ export class SightingsService {
 
   async create(createSightingDto: CreateSightingDto, user: any) {
     const sighting = this.sightingsRepo.create({
-      ...createSightingDto,
       user: { id: user.userId },
       species: { id: createSightingDto.speciesId },
+      count: createSightingDto.count || 1,
+      sex: createSightingDto.sex,
+      ageClass: createSightingDto.ageClass,
+      behaviorTags: createSightingDto.behaviorTags,
       observedAt: new Date(createSightingDto.observedAt),
+      notes: createSightingDto.notes,
+      locationType: createSightingDto.isInsideProtectedArea ? SightingLocationType.PROTECTED_AREA : SightingLocationType.NON_PROTECTED,
+      isInsideProtectedArea: createSightingDto.isInsideProtectedArea || false,
+      safariSession: createSightingDto.safariSession as SafariSession,
     });
 
     if (createSightingDto.latitude && createSightingDto.longitude) {
-      sighting.location = {
+      sighting.rawLat = createSightingDto.latitude;
+      sighting.rawLng = createSightingDto.longitude;
+      sighting.rawPoint = {
         type: 'Point',
         coordinates: [createSightingDto.longitude, createSightingDto.latitude],
       };
@@ -60,35 +68,10 @@ export class SightingsService {
         throw new BadRequestException('Park and Gate are mandatory for sightings inside protected areas');
       }
       sighting.protectedArea = { id: createSightingDto.protectedAreaId } as any;
-      sighting.protectedAreaGate = { id: createSightingDto.protectedAreaGateId } as any;
+      sighting.gate = { id: createSightingDto.protectedAreaGateId } as any;
     }
 
     return this.sightingsRepo.save(sighting);
-  }
-
-  async addMedia(sightingId: string, file: Express.Multer.File) {
-    const sighting = await this.sightingsRepo.findOne({ where: { id: sightingId } });
-    if (!sighting) throw new BadRequestException('Sighting not found');
-
-    const fileName = `originals/${uuidv4()}-${file.originalname}`;
-    const url = await this.storageService.uploadFile(fileName, file.buffer, file.mimetype);
-
-    const media = this.mediaRepo.create({
-      sighting,
-      originalUrl: url,
-      mimeType: file.mimetype,
-    });
-
-    const savedMedia = await this.mediaRepo.save(media);
-
-    // Queue for EXIF stripping and derivative generation
-    await this.mediaQueue.add('process-media', {
-      mediaId: savedMedia.id,
-      fileName,
-      mimeType: file.mimetype,
-    });
-
-    return savedMedia;
   }
 
   async presignMedia(sightingId: string, dto: PresignUploadDto, user: any) {
@@ -147,12 +130,13 @@ export class SightingsService {
       throw new BadRequestException('Unauthorized');
     }
 
+    const bucket = this.storageService.getMediaBucket();
+
     // Verify object exists in MinIO and size matches
     try {
-      const bucket = this.storageService.getMediaBucket();
       const stats = await this.storageService.headObject(bucket, dto.objectKey);
       
-      if (stats.size !== dto.sizeBytes) {
+      if (Number(stats.size) !== dto.sizeBytes) {
         throw new BadRequestException('File size mismatch');
       }
     } catch (error) {
@@ -162,10 +146,14 @@ export class SightingsService {
 
     const media = this.mediaRepo.create({
       sighting,
+      user: { id: user.userId },
+      bucket: bucket,
       objectKey: dto.objectKey,
-      mimeType: dto.contentType,
+      contentType: dto.contentType,
       sizeBytes: dto.sizeBytes,
-      userId: user.userId,
+      etag: dto.etag,
+      sanitizeStatus: ProcessingStatus.PENDING,
+      thumbStatus: ProcessingStatus.PENDING,
     });
 
     const savedMedia = await this.mediaRepo.save(media);
@@ -174,7 +162,6 @@ export class SightingsService {
     await this.mediaQueue.add('process-media', {
       mediaId: savedMedia.id,
       objectKey: dto.objectKey,
-      mimeType: dto.contentType,
     });
 
     return {
@@ -188,7 +175,7 @@ export class SightingsService {
   async findAllMy(userId: string) {
     return this.sightingsRepo.find({
       where: { user: { id: userId } },
-      relations: ['species', 'protectedArea', 'protectedAreaGate'],
+      relations: ['species', 'protectedArea', 'gate'],
       order: { observedAt: 'DESC' },
     });
   }
@@ -196,7 +183,7 @@ export class SightingsService {
   async findOne(id: string) {
     return this.sightingsRepo.findOne({
       where: { id },
-      relations: ['species', 'protectedArea', 'protectedAreaGate', 'user'],
+      relations: ['species', 'protectedArea', 'gate', 'user'],
     });
   }
 }

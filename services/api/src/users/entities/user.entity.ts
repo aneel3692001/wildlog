@@ -14,13 +14,13 @@ export class User {
   @Column({ unique: true })
   email: string;
 
-  @Column({ select: false })
-  password: string;
+  @Column({ name: 'password_hash', select: false })
+  passwordHash: string;
 
-  @Column({ default: false })
-  isEmailVerified: boolean;
+  @Column({ name: 'is_verified', default: false })
+  isVerified: boolean;
 
-  @Column({ nullable: true, select: false })
+  @Column({ name: 'email_verification_token', nullable: true, select: false })
   emailVerificationToken: string | null;
 
   @Column({
@@ -30,9 +30,9 @@ export class User {
   })
   role: UserRole;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 }

@@ -5,7 +5,7 @@ import { Repository } from 'typeorm';
 import sharp from 'sharp';
 import * as Minio from 'minio';
 import { ConfigService } from '@nestjs/config';
-import { SightingMedia, MediaStatus } from './entities/sighting-media.entity';
+import { Media, ProcessingStatus } from './entities/media.entity';
 
 @Processor('media-processing')
 export class MediaProcessor extends WorkerHost {
@@ -14,8 +14,8 @@ export class MediaProcessor extends WorkerHost {
   private readonly derivBucket: string;
 
   constructor(
-    @InjectRepository(SightingMedia)
-    private mediaRepo: Repository<SightingMedia>,
+    @InjectRepository(Media)
+    private mediaRepo: Repository<Media>,
     private configService: ConfigService,
   ) {
     super();
@@ -31,7 +31,7 @@ export class MediaProcessor extends WorkerHost {
   }
 
   async process(job: Job<any, any, string>): Promise<any> {
-    const { mediaId, objectKey, mimeType } = job.data;
+    const { mediaId, objectKey } = job.data;
     console.log(`Processing media ${mediaId} (${objectKey})...`);
 
     try {
@@ -44,7 +44,6 @@ export class MediaProcessor extends WorkerHost {
       const originalBuffer = Buffer.concat(chunks);
 
       // 2. Strip EXIF and Generate Derivatives
-      // Sharp strips EXIF by default unless withMetadata() is called.
       
       const mediumBuffer = await sharp(originalBuffer)
         .resize(1200, 1200, { fit: 'inside', withoutEnlargement: true })
@@ -55,29 +54,32 @@ export class MediaProcessor extends WorkerHost {
         .toBuffer();
 
       // 3. Upload Derivatives to derivBucket
-      const mediumPath = `medium/${mediaId}.webp`;
-      const thumbnailPath = `thumb/${mediaId}.webp`;
+      const sanitizedKey = `sanitized/${mediaId}.webp`;
+      const thumbKey = `thumb/${mediaId}.webp`;
 
-      await this.minioClient.putObject(this.derivBucket, mediumPath, mediumBuffer, mediumBuffer.length, {
+      await this.minioClient.putObject(this.derivBucket, sanitizedKey, mediumBuffer, mediumBuffer.length, {
         'Content-Type': 'image/webp',
       });
 
-      await this.minioClient.putObject(this.derivBucket, thumbnailPath, thumbnailBuffer, thumbnailBuffer.length, {
+      await this.minioClient.putObject(this.derivBucket, thumbKey, thumbnailBuffer, thumbnailBuffer.length, {
         'Content-Type': 'image/webp',
       });
 
       // 4. Update Database
       await this.mediaRepo.update(mediaId, {
-        mediumUrl: `${this.derivBucket}/${mediumPath}`,
-        thumbnailUrl: `${this.derivBucket}/${thumbnailPath}`,
-        status: MediaStatus.PROCESSED,
-        isProcessed: true,
+        sanitizedObjectKey: sanitizedKey,
+        thumbObjectKey: thumbKey,
+        sanitizeStatus: ProcessingStatus.DONE,
+        thumbStatus: ProcessingStatus.DONE,
       });
 
       console.log(`Media ${mediaId} processed successfully.`);
     } catch (error) {
       console.error(`Error processing media ${mediaId}:`, error);
-      await this.mediaRepo.update(mediaId, { status: MediaStatus.FAILED });
+      await this.mediaRepo.update(mediaId, { 
+        sanitizeStatus: ProcessingStatus.FAILED,
+        thumbStatus: ProcessingStatus.FAILED 
+      });
       throw error;
     }
   }

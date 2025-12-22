@@ -5,7 +5,7 @@ import { StorageService } from '../storage/storage.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { SightingMedia } from '../sightings/entities/sighting-media.entity';
+import { Media, ProcessingStatus } from '../sightings/entities/media.entity';
 
 @ApiTags('media')
 @ApiBearerAuth()
@@ -14,8 +14,8 @@ import { SightingMedia } from '../sightings/entities/sighting-media.entity';
 export class MediaController {
   constructor(
     private readonly storageService: StorageService,
-    @InjectRepository(SightingMedia)
-    private readonly mediaRepo: Repository<SightingMedia>,
+    @InjectRepository(Media)
+    private readonly mediaRepo: Repository<Media>,
   ) {}
 
   @Get(':mediaId')
@@ -30,19 +30,15 @@ export class MediaController {
 
     if (!media) throw new NotFoundException('Media not found');
 
-    const bucket = media.isProcessed 
-      ? this.storageService.getDerivBucket() 
-      : this.storageService.getMediaBucket();
-    
-    const key = media.isProcessed 
-      ? media.mediumUrl.split('/').slice(1).join('/') // extract key from stored bucket/key
-      : media.objectKey;
+    const isProcessed = media.sanitizeStatus === ProcessingStatus.DONE;
+    const bucket = isProcessed ? this.storageService.getDerivBucket() : media.bucket;
+    const key = isProcessed ? media.sanitizedObjectKey : media.objectKey;
 
     if (!key) throw new NotFoundException('Media file not available');
 
     try {
       const stream = await this.storageService.getObjectStream(bucket, key);
-      res.setHeader('Content-Type', media.mimeType);
+      res.setHeader('Content-Type', media.contentType);
       stream.pipe(res);
     } catch (error) {
       throw new NotFoundException('File not found in storage');
