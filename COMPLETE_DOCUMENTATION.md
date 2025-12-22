@@ -192,12 +192,34 @@ For EVERY change (code, infra, docs):
   - **Patch bump** (0.1.x) for infra, CI, docs, refactors.
   - **Minor bump** (0.x.0) only when new user-facing capability is added.
 
+### 17.4 Auto-merge Guidance
+
+- It is RECOMMENDED to enable "Allow auto-merge" in the GitHub repository settings.
+- Auto-merge allows Pull Requests to be merged automatically once all required reviews and required status checks (CI/CD) have passed.
+- This does NOT weaken protection: Branch rules and CI checks must still pass. It simply eliminates the manual "Merge" click once green.
+- **Action**: When opening a PR, always enable "Auto-merge" (Squash and merge preferred) if available.
+
 ## 18. Deployment
 
 - **API/DB/Storage**: Home Server via Docker + Cloudflare Tunnel.
 - **App**: Flutter builds (Android/iOS).
 
 ## 19. Version History / Changelog (Append-only)
+
+### [0.1.2] - 2025-12-22
+
+**Summary**: Added Auto-merge guidance to governance.
+
+**Changes**:
+
+- Added Section 17.4 with recommendations for GitHub Auto-merge.
+- Updated repository governance documentation.
+
+**Files touched**:
+
+- `COMPLETE_DOCUMENTATION.md`
+
+**PR Link**: [TBD]
 
 ### [0.1.1] - 2025-12-22
 
