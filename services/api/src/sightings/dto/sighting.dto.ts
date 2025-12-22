@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsNumber, IsString, IsOptional, IsArray, IsDateString, IsUUID, IsBoolean, Min } from 'class-validator';
+import { IsNumber, IsString, IsOptional, IsArray, IsDateString, IsUUID, IsBoolean, Min } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateSightingDto {

@@ -32,7 +32,7 @@ export class SightingsController {
     },
   })
   @ApiOperation({ summary: 'Upload media for a sighting' })
-  uploadMedia(@Param('id') id: string, @UploadedFile() file: Express.Multer.File, @Request() req: { user: RequestUser }) {
+  uploadMedia(@Param('id') _id: string, @UploadedFile() _file: Express.Multer.File, @Request() _req: { user: RequestUser }) {
     // Legacy endpoint - to be deprecated
     throw new Error('Use presign/confirm flow instead');
   }
