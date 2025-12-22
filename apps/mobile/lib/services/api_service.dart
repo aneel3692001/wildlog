@@ -23,7 +23,7 @@ class ApiService {
   }
 
   // Auth Methods
-  async Future<Map<String, dynamic>> login(String email, String password) async {
+  Future<Map<String, dynamic>> login(String email, String password) async {
     final response = await _dio.post('/auth/login', data: {
       'email': email,
       'password': password,
@@ -34,17 +34,17 @@ class ApiService {
   }
 
   // Sighting Methods
-  async Future<List<dynamic>> getMySightings() async {
+  Future<List<dynamic>> getMySightings() async {
     final response = await _dio.get('/sightings/my');
     return response.data;
   }
 
-  async Future<Map<String, dynamic>> createSighting(Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> createSighting(Map<String, dynamic> data) async {
     final response = await _dio.post('/sightings', data: data);
     return response.data;
   }
 
-  async Future<void> uploadMedia(String sightingId, String filePath) async {
+  Future<void> uploadMedia(String sightingId, String filePath) async {
     String fileName = filePath.split('/').last;
     FormData formData = FormData.fromMap({
       "file": await MultipartFile.fromFile(filePath, filename: fileName),
@@ -53,7 +53,8 @@ class ApiService {
   }
 
   // Hotspot Methods
-  async Future<List<dynamic>> getHotspots({String? speciesId, String window = '7d'}) async {
+  Future<List<dynamic>> getHotspots(
+      {String? speciesId, String window = '7d'}) async {
     final response = await _dio.get('/sightings/hotspots', queryParameters: {
       if (speciesId != null) 'speciesId': speciesId,
       'window': window,
