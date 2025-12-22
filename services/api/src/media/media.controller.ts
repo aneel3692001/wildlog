@@ -40,23 +40,32 @@ export class MediaController {
       const stream = await this.storageService.getObjectStream(bucket, key);
       res.setHeader('Content-Type', media.contentType);
       stream.pipe(res);
-    } catch {
+    } catch (e) {
       throw new NotFoundException('File not found in storage');
     }
   }
 
-  @Get('stream')
-  @ApiOperation({ summary: 'Stream media by key (internal use/proxy)' })
-  async streamByKey(@Query('key') key: string, @Res() res: Response) {
-    // This is used by getFileUrl which returns /api/v1/media/stream?key=...
-    const [bucket, ...keyParts] = key.split('/');
-    const objectKey = keyParts.join('/');
+  @Get(':mediaId/thumb')
+  @ApiOperation({ summary: 'Stream media thumbnail securely' })
+  async streamThumb(
+    @Param('mediaId') mediaId: string,
+    @Res() res: Response,
+  ) {
+    const media = await this.mediaRepo.findOne({
+      where: { id: mediaId },
+    });
+
+    if (!media || !media.thumbObjectKey) throw new NotFoundException('Thumbnail not found');
 
     try {
-      const stream = await this.storageService.getObjectStream(bucket, objectKey);
+      const stream = await this.storageService.getObjectStream(
+        this.storageService.getDerivBucket(), 
+        media.thumbObjectKey
+      );
+      res.setHeader('Content-Type', 'image/jpeg');
       stream.pipe(res);
-    } catch {
-      throw new NotFoundException('File not found');
+    } catch (e) {
+      throw new NotFoundException('Thumbnail file not found in storage');
     }
   }
 }

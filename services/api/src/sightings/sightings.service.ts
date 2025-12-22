@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable, BadRequestException, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { InjectQueue } from '@nestjs/bullmq';
@@ -10,10 +10,13 @@ import { CreateSightingDto } from './dto/sighting.dto';
 import { PresignUploadDto, ConfirmUploadDto } from './dto/media-upload.dto';
 import { StorageService } from '../storage/storage.service';
 import { RequestUser } from '../auth/interfaces/jwt-payload.interface';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
+import { SpeciesService } from '../species/species.service';
 
 @Injectable()
 export class SightingsService {
+  private readonly logger = new Logger(SightingsService.name);
+
   constructor(
     @InjectRepository(Sighting)
     private sightingsRepo: Repository<Sighting>,
@@ -24,6 +27,7 @@ export class SightingsService {
     @InjectQueue('media-processing')
     private mediaQueue: Queue,
     private storageService: StorageService,
+    private speciesService: SpeciesService,
   ) {}
 
   async getHotspots(speciesId?: string, window: string = '7d') {
@@ -41,6 +45,18 @@ export class SightingsService {
   }
 
   async create(createSightingDto: CreateSightingDto, user: RequestUser) {
+    const observedAt = new Date(createSightingDto.observedAt);
+    if (observedAt > new Date()) {
+      this.logger.warn(`Sighting rejected: Future date attempt by user ${user.userId}`);
+      throw new BadRequestException('Sighting date cannot be in the future');
+    }
+
+    const species = await this.speciesService.findOne(createSightingDto.speciesId);
+    if (!species) {
+      this.logger.warn(`Sighting rejected: Invalid species ID ${createSightingDto.speciesId} by user ${user.userId}`);
+      throw new NotFoundException('Species not found');
+    }
+
     const sighting = this.sightingsRepo.create({
       user: { id: user.userId },
       species: { id: createSightingDto.speciesId },
@@ -48,7 +64,7 @@ export class SightingsService {
       sex: createSightingDto.sex,
       ageClass: createSightingDto.ageClass,
       behaviorTags: createSightingDto.behaviorTags,
-      observedAt: new Date(createSightingDto.observedAt),
+      observedAt: observedAt,
       notes: createSightingDto.notes,
       locationType: createSightingDto.isInsideProtectedArea ? SightingLocationType.PROTECTED_AREA : SightingLocationType.NON_PROTECTED,
       isInsideProtectedArea: createSightingDto.isInsideProtectedArea || false,
@@ -56,6 +72,11 @@ export class SightingsService {
     });
 
     if (createSightingDto.latitude && createSightingDto.longitude) {
+      if (Math.abs(createSightingDto.latitude) > 90 || Math.abs(createSightingDto.longitude) > 180) {
+        this.logger.warn(`Sighting rejected: Invalid coordinates [${createSightingDto.latitude}, ${createSightingDto.longitude}] by user ${user.userId}`);
+        throw new BadRequestException('Invalid coordinates');
+      }
+
       sighting.rawLat = createSightingDto.latitude;
       sighting.rawLng = createSightingDto.longitude;
       sighting.rawPoint = {
@@ -63,9 +84,7 @@ export class SightingsService {
         coordinates: [createSightingDto.longitude, createSightingDto.latitude],
       };
 
-      // Set coarse public location if not inside a PA
       if (!createSightingDto.isInsideProtectedArea && !sighting.publicAreaLabel) {
-        // Fallback: Use truncated coordinates as a coarse label until reverse geocoding is added
         const lat = createSightingDto.latitude.toFixed(1);
         const lng = createSightingDto.longitude.toFixed(1);
         sighting.publicAreaLabel = `Grid [${lat}, ${lng}]`;
@@ -74,16 +93,18 @@ export class SightingsService {
 
     if (createSightingDto.isInsideProtectedArea) {
       if (!createSightingDto.protectedAreaId || !createSightingDto.protectedAreaGateId) {
+        this.logger.warn(`Sighting rejected: Missing PA/Gate for inside-PA sighting by user ${user.userId}`);
         throw new BadRequestException('Park and Gate are mandatory for sightings inside protected areas');
       }
-      // TypeORM partial entity references
       Object.assign(sighting, {
         protectedArea: { id: createSightingDto.protectedAreaId },
         gate: { id: createSightingDto.protectedAreaGateId },
       });
     }
 
-    return this.sightingsRepo.save(sighting);
+    const saved = await this.sightingsRepo.save(sighting);
+    this.logger.log(`Sighting created: ${saved.id} for user ${user.userId}`);
+    return saved;
   }
 
   async presignMedia(sightingId: string, dto: PresignUploadDto, user: RequestUser) {
@@ -112,7 +133,7 @@ export class SightingsService {
     }
 
     const fileExt = dto.contentType.split('/')[1].replace('jpeg', 'jpg');
-    const objectKey = `uploads/${user.userId}/${sightingId}/${uuidv4()}.${fileExt}`;
+    const objectKey = `uploads/${user.userId}/${sightingId}/${randomUUID()}.${fileExt}`;
     const bucket = this.storageService.getMediaBucket();
 
     const uploadUrl = await this.storageService.getPresignedUrl(
@@ -214,9 +235,9 @@ export class SightingsService {
       if (safeSighting.media) {
         safeSighting.media = (safeSighting.media as any[]).map(m => ({
           id: m.id,
-          thumbUrl: m.thumbUrl,
-          sanitizeStatus: m.sanitizeStatus,
           thumbStatus: m.thumbStatus,
+          sanitizeStatus: m.sanitizeStatus,
+          thumbUrl: m.thumbStatus === 'DONE' ? `/api/v1/media/${m.id}/thumb` : null,
         })) as any;
       }
       
