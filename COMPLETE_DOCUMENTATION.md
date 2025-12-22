@@ -197,7 +197,63 @@ For EVERY change (code, infra, docs):
 - **API/DB/Storage**: Home Server via Docker + Cloudflare Tunnel.
 - **App**: Flutter builds (Android/iOS).
 
+## 20. MVP Scope Lock (Non-Negotiable)
+
+### 20.1 Core Principles
+
+- **India-first**: Data, terminology, and UI copy are India-specific.
+- **Mammals Only**: No birds, insects, reptiles, or amphibians.
+- **Conservation-first**:
+  - No precise public coordinates in Protected Areas.
+  - Grid-based masking for outside Protected Areas.
+- **No Social**: No feeds, likes, comments, or DMs.
+- **Self-Hosted**: Use FOSS (PostGIS, MinIO, Redis, MapLibre).
+
+### 20.2 Feature Checklist
+
+- [ ] **Auth**: Email/Password + Verification + Simple RBAC.
+- [ ] **Logging**: Species, Count, Sex/Age (optional), Behavior, Date/Time.
+- [ ] **Location**: Auto-GPS + Park/Gate/Session selection for PAs.
+- [ ] **Media**: 1-5 photos with mandatory EXIF/GPS stripping.
+- [ ] **User View**: "My Sightings" + Detail view (safe metadata only).
+- [ ] **Hotspots**: Aggregated counts by Park/Gate or 10km Grid.
+- [ ] **Admin**: CRUD for species/areas + Flagging/Moderation.
+
+### 20.3 Non-Features (Do Not Build)
+
+- No Explore/Community feed.
+- No AI Species ID.
+- No Offline-first sync (MVP relies on connectivity).
+- No multi-country or non-mammal support.
+
+## 21. MVP Build Plan
+
+- **Milestone 1**: Core Infra (API + Worker + DB + MinIO) - **Done**.
+- **Milestone 2**: Auth & Profile System (Verification + Roles) - **In Progress**.
+- **Milestone 3**: Static Content & Seed Data (Mammals + Parks) - **Done**.
+- **Milestone 4**: Sighting Logging Pipeline (GPS capture + Media stripping).
+- **Milestone 5**: Protected Area Logic (Park/Gate/Session associations).
+- **Milestone 6**: My Sightings & Detail Views.
+- **Milestone 7**: Hotspot Aggregation Engine (Grid + PA stats).
+- **Milestone 8**: Admin Moderation UI (NocoDB/Simple CRUD).
+
 ## 19. Version History / Changelog (Append-only)
+
+### [0.1.4] - 2025-12-22
+
+**Summary**: Locked MVP scope and defined build milestones.
+
+**Changes**:
+
+- Added Section 20: "MVP Scope Lock (Non-Negotiable)".
+- Added Section 21: "MVP Build Plan" with 8 milestones.
+- Formalized product principles (India-first, No social, Conservation-first).
+
+**Files touched**:
+
+- `COMPLETE_DOCUMENTATION.md`
+
+**PR Link**: [TBD]
 
 ### [0.1.3] - 2025-12-22
 
