@@ -68,8 +68,11 @@ export class SightingsService {
       if (!createSightingDto.protectedAreaId || !createSightingDto.protectedAreaGateId) {
         throw new BadRequestException('Park and Gate are mandatory for sightings inside protected areas');
       }
-      sighting.protectedArea = { id: createSightingDto.protectedAreaId } as any;
-      sighting.gate = { id: createSightingDto.protectedAreaGateId } as any;
+      // TypeORM partial entity references
+      Object.assign(sighting, {
+        protectedArea: { id: createSightingDto.protectedAreaId },
+        gate: { id: createSightingDto.protectedAreaGateId },
+      });
     }
 
     return this.sightingsRepo.save(sighting);
