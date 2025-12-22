@@ -306,6 +306,22 @@ For EVERY change (code, infra, docs):
 
 ## 19. Version History / Changelog (Append-only)
 
+### [0.2.2] - 2025-12-22
+
+**Summary**: Routine dependency maintenance.
+
+**Changes**:
+
+- Bumped `nodemailer` from 7.0.11 to 7.0.12 in API service.
+- Bumped `build_runner` from 2.4.13 to 2.5.4 in Mobile app.
+- Bumped `intl` from 0.18.1 to 0.20.2 in Mobile app.
+
+**PR Links**:
+
+- [https://github.com/aneel3692001/wildlog/pull/28](https://github.com/aneel3692001/wildlog/pull/28)
+- [https://github.com/aneel3692001/wildlog/pull/29](https://github.com/aneel3692001/wildlog/pull/29)
+- [https://github.com/aneel3692001/wildlog/pull/30](https://github.com/aneel3692001/wildlog/pull/30)
+
 ### [0.2.1] - 2025-12-22
 
 **Summary**: Finalized MVP Database Schema with PostGIS support and conservation rules.
@@ -332,6 +348,27 @@ For EVERY change (code, infra, docs):
 **PR Link**: [https://github.com/aneel3692001/wildlog/pull/31](https://github.com/aneel3692001/wildlog/pull/31)
 
 ### [0.2.0] - 2025-12-22
+
+**Summary**: Implemented secure MinIO presigned upload flow with server-side sanitization.
+
+**Changes**:
+
+- Added `S3/MinIO` integration to `StorageService` using new env vars.
+- Added `/presign` and `/confirm` endpoints for sightings media.
+- Implemented `MediaController` for secure, proxied media streaming.
+- Updated `MediaProcessor` in worker to perform EXIF stripping and derivative generation.
+- Added `MediaStatus` tracking and size verification.
+
+**Files touched**:
+
+- `services/api/src/storage/storage.service.ts`
+- `services/api/src/sightings/sightings.controller.ts`
+- `services/api/src/sightings/sightings.service.ts`
+- `services/api/src/media/media.controller.ts`
+- `services/worker/src/media/media.processor.ts`
+- `COMPLETE_DOCUMENTATION.md`
+
+**PR Link**: [https://github.com/aneel3692001/wildlog/pull/27](https://github.com/aneel3692001/wildlog/pull/27)
 
 ### [0.1.4] - 2025-12-22
 
