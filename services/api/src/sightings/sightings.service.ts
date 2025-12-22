@@ -9,6 +9,7 @@ import { HotspotAggregate } from './entities/hotspot-aggregate.entity';
 import { CreateSightingDto } from './dto/sighting.dto';
 import { PresignUploadDto, ConfirmUploadDto } from './dto/media-upload.dto';
 import { StorageService } from '../storage/storage.service';
+import { RequestUser } from '../auth/interfaces/jwt-payload.interface';
 import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
@@ -39,7 +40,7 @@ export class SightingsService {
     return query.getMany();
   }
 
-  async create(createSightingDto: CreateSightingDto, user: any) {
+  async create(createSightingDto: CreateSightingDto, user: RequestUser) {
     const sighting = this.sightingsRepo.create({
       user: { id: user.userId },
       species: { id: createSightingDto.speciesId },
@@ -67,14 +68,17 @@ export class SightingsService {
       if (!createSightingDto.protectedAreaId || !createSightingDto.protectedAreaGateId) {
         throw new BadRequestException('Park and Gate are mandatory for sightings inside protected areas');
       }
-      sighting.protectedArea = { id: createSightingDto.protectedAreaId } as any;
-      sighting.gate = { id: createSightingDto.protectedAreaGateId } as any;
+      // TypeORM partial entity references
+      Object.assign(sighting, {
+        protectedArea: { id: createSightingDto.protectedAreaId },
+        gate: { id: createSightingDto.protectedAreaGateId },
+      });
     }
 
     return this.sightingsRepo.save(sighting);
   }
 
-  async presignMedia(sightingId: string, dto: PresignUploadDto, user: any) {
+  async presignMedia(sightingId: string, dto: PresignUploadDto, user: RequestUser) {
     const sighting = await this.sightingsRepo.findOne({
       where: { id: sightingId },
       relations: ['user'],
@@ -86,8 +90,8 @@ export class SightingsService {
     }
 
     // Authenticated, verified users only
-    const userEntity = await this.sightingsRepo.manager.getRepository('User').findOne({ where: { id: user.userId } }) as any;
-    if (!userEntity || !userEntity.isVerified) {
+    const userEntity = await this.sightingsRepo.manager.getRepository('User').findOne({ where: { id: user.userId } });
+    if (!userEntity || !(userEntity as { isVerified: boolean }).isVerified) {
       throw new BadRequestException('Email verification required for media uploads');
     }
 
@@ -119,7 +123,7 @@ export class SightingsService {
     };
   }
 
-  async confirmMedia(sightingId: string, dto: ConfirmUploadDto, user: any) {
+  async confirmMedia(sightingId: string, dto: ConfirmUploadDto, user: RequestUser) {
     const sighting = await this.sightingsRepo.findOne({
       where: { id: sightingId },
       relations: ['user'],

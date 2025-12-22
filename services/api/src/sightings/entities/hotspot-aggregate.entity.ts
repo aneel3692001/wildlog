@@ -1,4 +1,4 @@
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, CreateDateColumn, UpdateDateColumn, Index, JoinColumn } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, UpdateDateColumn, Index, JoinColumn } from 'typeorm';
 import { Species } from '../../species/entities/species.entity';
 import { ProtectedArea } from '../../places/entities/protected-area.entity';
 import { Gate } from '../../places/entities/gate.entity';

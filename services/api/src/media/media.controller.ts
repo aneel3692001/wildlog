@@ -40,7 +40,7 @@ export class MediaController {
       const stream = await this.storageService.getObjectStream(bucket, key);
       res.setHeader('Content-Type', media.contentType);
       stream.pipe(res);
-    } catch (error) {
+    } catch {
       throw new NotFoundException('File not found in storage');
     }
   }
@@ -55,7 +55,7 @@ export class MediaController {
     try {
       const stream = await this.storageService.getObjectStream(bucket, objectKey);
       stream.pipe(res);
-    } catch (error) {
+    } catch {
       throw new NotFoundException('File not found');
     }
   }

@@ -2,7 +2,6 @@ import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateCol
 
 export enum UserRole {
   USER = 'user',
-  MODERATOR = 'moderator',
   ADMIN = 'admin',
 }
 
