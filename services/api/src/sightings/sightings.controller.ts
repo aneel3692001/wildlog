@@ -1,6 +1,6 @@
-import { Controller, Post, Get, Body, UseGuards, Request, Param, UseInterceptors, UploadedFile } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth, ApiConsumes, ApiBody } from '@nestjs/swagger';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { Controller, Post, Get, Body, UseGuards, Request, Param } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
+
 import { SightingsService } from './sightings.service';
 import { CreateSightingDto } from './dto/sighting.dto';
 import { PresignUploadDto, ConfirmUploadDto } from './dto/media-upload.dto';
