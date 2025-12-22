@@ -2,7 +2,7 @@
 
 > **SINGLE SOURCE OF TRUTH**: This file is the absolute source of truth for the WildLog project. Every code change, config change, infra change, schema change, or behavior change MUST update this file in the same commit/PR.
 
-## Changelog
+## 🔄 Changelog (Append-Only)
 
 <!-- NEW ENTRIES GO HERE. DO NOT EDIT BELOW THIS LINE -->
 
@@ -156,6 +156,8 @@
 **Files touched**: Root files, `services/*`, `apps/*`, `infra/*`.
 
 **PR Link**: [N/A - Initial commit]
+
+<!-- DO NOT MOVE OR EDIT ENTRIES BELOW -->
 
 ---
 
