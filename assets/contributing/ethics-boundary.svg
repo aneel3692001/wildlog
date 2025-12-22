@@ -1,0 +1,7 @@
+<svg width="800" height="60" viewBox="0 0 800 60" xmlns="http://www.w3.org/2000/svg">
+  <rect width="800" height="60" fill="#0a1f16"/>
+  <!-- Boundary/Perimeter Visual -->
+  <path d="M20 30 H360 M440 30 H780" stroke="#1b4332" stroke-width="2" stroke-dasharray="10 5"/>
+  <path d="M400 15 L420 25 V35 L400 45 L380 35 V25 Z" fill="none" stroke="#6d4c41" stroke-width="2.5"/>
+  <circle cx="400" cy="30" r="4" fill="#6d4c41"/>
+</svg>
