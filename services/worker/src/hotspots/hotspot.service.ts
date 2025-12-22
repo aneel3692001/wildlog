@@ -17,9 +17,10 @@ export class HotspotService {
 
   async aggregateHotspots(window: string) {
     const days = window === '7d' ? 7 : 30;
-    
+
     // 1. Inside Protected Areas Aggregation
-    await this.dataSource.query(`
+    await this.dataSource.query(
+      `
       INSERT INTO hotspot_aggregates (id, "speciesId", "dateWindow", "protectedAreaId", "protectedAreaGateId", "sightingCount", "totalAnimalCount", "updatedAt")
       SELECT 
         gen_random_uuid(),
@@ -39,11 +40,14 @@ export class HotspotService {
         "sightingCount" = EXCLUDED."sightingCount",
         "totalAnimalCount" = EXCLUDED."totalAnimalCount",
         "updatedAt" = EXCLUDED."updatedAt";
-    `, [window]);
+    `,
+      [window],
+    );
 
     // 2. Outside Protected Areas Aggregation (Grid-based)
     // Using ST_SnapToGrid for simple grid aggregation
-    await this.dataSource.query(`
+    await this.dataSource.query(
+      `
       INSERT INTO hotspot_aggregates (id, "speciesId", "dateWindow", "gridId", "sightingCount", "totalAnimalCount", "updatedAt")
       SELECT 
         gen_random_uuid(),
@@ -63,6 +67,8 @@ export class HotspotService {
         "sightingCount" = EXCLUDED."sightingCount",
         "totalAnimalCount" = EXCLUDED."totalAnimalCount",
         "updatedAt" = EXCLUDED."updatedAt";
-    `, [window]);
+    `,
+      [window],
+    );
   }
 }

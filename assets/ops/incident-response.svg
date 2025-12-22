@@ -1,0 +1,12 @@
+<svg width="800" height="80" viewBox="0 0 800 80" xmlns="http://www.w3.org/2000/svg">
+  <rect width="800" height="80" fill="#0a1f16"/>
+  
+  <!-- Centered Containment Metaphor -->
+  <rect x="360" y="20" width="80" height="40" rx="4" fill="none" stroke="#6d4c41" stroke-width="2"/>
+  <circle cx="400" cy="40" r="10" fill="#27AE60"/>
+  
+  <!-- Flow lines into containment -->
+  <path d="M50 40 H340 M460 40 H750" stroke="#1b4332" stroke-width="1" stroke-dasharray="10 5"/>
+  <path d="M345 35 L355 40 L345 45 Z" fill="#1b4332"/>
+  <path d="M455 35 L445 40 L455 45 Z" fill="#1b4332"/>
+</svg>

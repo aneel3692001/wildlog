@@ -62,6 +62,14 @@ export class SightingsService {
         type: 'Point',
         coordinates: [createSightingDto.longitude, createSightingDto.latitude],
       };
+
+      // Set coarse public location if not inside a PA
+      if (!createSightingDto.isInsideProtectedArea && !sighting.publicAreaLabel) {
+        // Fallback: Use truncated coordinates as a coarse label until reverse geocoding is added
+        const lat = createSightingDto.latitude.toFixed(1);
+        const lng = createSightingDto.longitude.toFixed(1);
+        sighting.publicAreaLabel = `Grid [${lat}, ${lng}]`;
+      }
     }
 
     if (createSightingDto.isInsideProtectedArea) {
@@ -177,10 +185,32 @@ export class SightingsService {
   }
 
   async findAllMy(userId: string) {
-    return this.sightingsRepo.find({
+    const sightings = await this.sightingsRepo.find({
       where: { user: { id: userId } },
       relations: ['species', 'protectedArea', 'gate'],
       order: { observedAt: 'DESC' },
+    });
+
+    return sightings.map(s => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { rawLat, rawLng, rawPoint, ...safeSighting } = s;
+      
+      // Sanitize relations
+      if (safeSighting.protectedArea) {
+        safeSighting.protectedArea = {
+          id: safeSighting.protectedArea.id,
+          name: safeSighting.protectedArea.name,
+          state: safeSighting.protectedArea.state,
+        } as any;
+      }
+      if (safeSighting.gate) {
+        safeSighting.gate = {
+          id: safeSighting.gate.id,
+          name: safeSighting.gate.name,
+        } as any;
+      }
+      
+      return safeSighting;
     });
   }
 

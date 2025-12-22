@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 import 'screens/login_screen.dart';
+import 'screens/add_sighting_screen.dart';
+import 'screens/my_sightings_screen.dart';
 
 void main() {
   runApp(
@@ -22,6 +24,14 @@ final _router = GoRouter(
     GoRoute(
       path: '/login',
       builder: (context, state) => const LoginScreen(),
+    ),
+    GoRoute(
+      path: '/add-sighting',
+      builder: (context, state) => const AddSightingScreen(),
+    ),
+    GoRoute(
+      path: '/my-sightings',
+      builder: (context, state) => const MySightingsScreen(),
     ),
   ],
 );
@@ -81,6 +91,26 @@ class HomeScreen extends StatelessWidget {
             const Text(
               'Conservation First. Always.',
               style: TextStyle(color: Colors.white70),
+            ),
+            const SizedBox(height: 48),
+            ElevatedButton.icon(
+              onPressed: () => context.push('/add-sighting'),
+              icon: const Icon(Icons.add_location_alt),
+              label: const Text('LOG SIGHTING'),
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size(220, 56),
+                backgroundColor: const Color(0xFF40916C),
+                foregroundColor: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextButton.icon(
+              onPressed: () => context.push('/my-sightings'),
+              icon: const Icon(Icons.history),
+              label: const Text('MY SIGHTINGS'),
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.white70,
+              ),
             ),
           ],
         ),
