@@ -4,9 +4,10 @@ import { Repository } from 'typeorm';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import { Sighting } from './entities/sighting.entity';
-import { SightingMedia } from './entities/sighting-media.entity';
+import { SightingMedia, MediaStatus } from './entities/sighting-media.entity';
 import { HotspotAggregate } from './entities/hotspot-aggregate.entity';
 import { CreateSightingDto } from './dto/sighting.dto';
+import { PresignUploadDto, ConfirmUploadDto } from './dto/media-upload.dto';
 import { User } from '../users/entities/user.entity';
 import { StorageService } from '../storage/storage.service';
 import { v4 as uuidv4 } from 'uuid';
@@ -88,6 +89,100 @@ export class SightingsService {
     });
 
     return savedMedia;
+  }
+
+  async presignMedia(sightingId: string, dto: PresignUploadDto, user: any) {
+    const sighting = await this.sightingsRepo.findOne({
+      where: { id: sightingId },
+      relations: ['user'],
+    });
+
+    if (!sighting) throw new BadRequestException('Sighting not found');
+    if (sighting.user.id !== user.userId) {
+      throw new BadRequestException('Unauthorized - Sighting does not belong to you');
+    }
+
+    // Authenticated, verified users only
+    const userEntity = await this.sightingsRepo.manager.getRepository('User').findOne({ where: { id: user.userId } }) as any;
+    if (!userEntity || !userEntity.isVerified) {
+      throw new BadRequestException('Email verification required for media uploads');
+    }
+
+    const mediaCount = await this.mediaRepo.count({
+      where: { sighting: { id: sightingId } },
+    });
+
+    if (mediaCount >= 5) {
+      throw new BadRequestException('Max 5 images per sighting allowed');
+    }
+
+    const fileExt = dto.contentType.split('/')[1].replace('jpeg', 'jpg');
+    const objectKey = `uploads/${user.userId}/${sightingId}/${uuidv4()}.${fileExt}`;
+    const bucket = this.storageService.getMediaBucket();
+
+    const uploadUrl = await this.storageService.getPresignedUrl(
+      bucket,
+      objectKey,
+      dto.contentType,
+    );
+
+    return {
+      objectKey,
+      uploadUrl,
+      headers: {
+        'Content-Type': dto.contentType,
+      },
+      expiresInSeconds: 300,
+    };
+  }
+
+  async confirmMedia(sightingId: string, dto: ConfirmUploadDto, user: any) {
+    const sighting = await this.sightingsRepo.findOne({
+      where: { id: sightingId },
+      relations: ['user'],
+    });
+
+    if (!sighting) throw new BadRequestException('Sighting not found');
+    if (sighting.user.id !== user.userId) {
+      throw new BadRequestException('Unauthorized');
+    }
+
+    // Verify object exists in MinIO and size matches
+    try {
+      const bucket = this.storageService.getMediaBucket();
+      const stats = await this.storageService.headObject(bucket, dto.objectKey);
+      
+      if (stats.size !== dto.sizeBytes) {
+        throw new BadRequestException('File size mismatch');
+      }
+    } catch (error) {
+      if (error instanceof BadRequestException) throw error;
+      throw new BadRequestException('File not found in storage. Please upload first.');
+    }
+
+    const media = this.mediaRepo.create({
+      sighting,
+      objectKey: dto.objectKey,
+      mimeType: dto.contentType,
+      sizeBytes: dto.sizeBytes,
+      userId: user.userId,
+    });
+
+    const savedMedia = await this.mediaRepo.save(media);
+
+    // Trigger server-side sanitize job
+    await this.mediaQueue.add('process-media', {
+      mediaId: savedMedia.id,
+      objectKey: dto.objectKey,
+      mimeType: dto.contentType,
+    });
+
+    return {
+      mediaId: savedMedia.id,
+      thumbStatus: 'pending',
+      readUrl: `/api/v1/media/${savedMedia.id}`,
+      createdAt: savedMedia.createdAt.toISOString(),
+    };
   }
 
   async findAllMy(userId: string) {

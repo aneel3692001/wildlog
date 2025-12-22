@@ -117,16 +117,45 @@ The system automatically seeds a list of major Indian mammals (Tiger, Elephant, 
 - **Outside Protected Areas**: Aggregated by `(species, geog_grid, window)`. Uses PostGIS `ST_SnapToGrid` (approx. 10km grid).
 - **Masking**: Exact locations are NEVER returned in public hotspot APIs.
 
-## 13. Media Pipeline
+## 13. Media Pipeline (Presigned MinIO)
 
-1. **Upload**: User uploads original file via API.
-2. **Storage**: Stored in MinIO `originals/` bucket.
-3. **Queue**: Job pushed to BullMQ `media-processing`.
-4. **Worker**:
-   - Downloads original.
-   - Strips EXIF metadata (using Sharp).
-   - Generates `medium` (1200px) and `thumbnail` (300px) WebP derivatives.
-   - Updates `sighting_media` table with processed URLs.
+To ensure security and scalability, media uploads use a presigned URL flow. Flutter NEVER stores S3 credentials.
+
+### 13.1 Upload Flow Sequence
+
+1.  **Request Upload**: Flutter calls `POST /api/v1/sightings/:id/media/presign` with filename, type, and size.
+2.  **Generate URL**: Backend validates sighting ownership and user verification, generates a unique `objectKey`, and returns a 300s presigned `PUT` URL.
+3.  **Direct Upload**: Flutter `PUT` uploads the file directly to MinIO using the presigned URL.
+4.  **Confirm Upload**: Flutter calls `POST /api/v1/sightings/:id/media/confirm` with `objectKey`, `etag`, and metadata.
+5.  **Verify & Process**:
+    - Backend `HEAD`s the object in MinIO to verify existence and size.
+    - Permanent DB record is created (`status: PENDING`).
+    - Job is queued for processing.
+    - Worker downloads object from `wildlog-media` (uploads), strips ALL EXIF data (including GPS), generates a 1200px `medium` and 300px `thumb` WebP derivative.
+    - Derivatives are stored in `wildlog-derivatives`.
+    - DB record is updated (`status: PROCESSED`).
+
+### 13.2 Security Constraints
+
+- **No S3 Keys in Mobile**: Mobile only receives short-lived presigned URLs for specific keys.
+- **EXIF Stripping**: Mandatory server-side sanitization before any image is served.
+- **Proxying**: All media reads go through `GET /api/v1/media/:mediaId`. Internal storage paths are never exposed.
+
+### 13.3 API Contracts
+
+#### POST /api/v1/sightings/:id/media/presign
+
+- **Request**: `{ "filename": string, "contentType": "image/jpeg"|"image/png", "sizeBytes": number }`
+- **Response**: `{ "objectKey": string, "uploadUrl": string, "headers": { "Content-Type": string }, "expiresInSeconds": 300 }`
+
+#### POST /api/v1/sightings/:id/media/confirm
+
+- **Request**: `{ "objectKey": string, "contentType": string, "sizeBytes": number, "etag": string }`
+- **Response**: `{ "mediaId": string, "thumbStatus": "pending", "readUrl": string, "createdAt": string }`
+
+#### GET /api/v1/media/:mediaId
+
+- **Behavior**: Streams the processed image securely. Requires authentication.
 
 ## 14. Flutter App Screens & Navigation
 
@@ -238,6 +267,29 @@ For EVERY change (code, infra, docs):
 - **Milestone 8**: Admin Moderation UI (NocoDB/Simple CRUD).
 
 ## 19. Version History / Changelog (Append-only)
+
+### [0.2.0] - 2025-12-22
+
+**Summary**: Implemented secure MinIO presigned upload flow with server-side sanitization.
+
+**Changes**:
+
+- Added `S3/MinIO` integration to `StorageService` using new env vars.
+- Added `/presign` and `/confirm` endpoints for sightings media.
+- Implemented `MediaController` for secure, proxied media streaming.
+- Updated `MediaProcessor` in worker to perform EXIF stripping and derivative generation.
+- Added `MediaStatus` tracking and size verification.
+
+**Files touched**:
+
+- `services/api/src/storage/storage.service.ts`
+- `services/api/src/sightings/sightings.controller.ts`
+- `services/api/src/sightings/sightings.service.ts`
+- `services/api/src/media/media.controller.ts`
+- `services/worker/src/media/media.processor.ts`
+- `COMPLETE_DOCUMENTATION.md`
+
+**PR Link**: [https://github.com/aneel3692001/wildlog/pull/27](https://github.com/aneel3692001/wildlog/pull/27)
 
 ### [0.1.4] - 2025-12-22
 

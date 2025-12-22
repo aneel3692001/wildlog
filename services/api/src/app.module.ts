@@ -9,6 +9,8 @@ import { UsersModule } from './users/users.module';
 import { DatabaseModule } from './database/database.module';
 import { SightingsModule } from './sightings/sightings.module';
 import { StorageModule } from './storage/storage.module';
+import { MediaController } from './media/media.controller';
+import { SightingMedia } from './sightings/entities/sighting-media.entity';
 
 @Module({
   imports: [
@@ -46,7 +48,7 @@ import { StorageModule } from './storage/storage.module';
     SightingsModule,
     StorageModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, MediaController],
   providers: [AppService],
 })
 export class AppModule {}
