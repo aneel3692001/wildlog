@@ -1,5 +1,6 @@
-import { IsNumber, IsString, IsOptional, IsArray, IsDateString, IsUUID, IsBoolean, Min } from 'class-validator';
+import { IsNumber, IsString, IsOptional, IsArray, IsDateString, IsUUID, IsBoolean, Min, IsEnum } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { SafariSession } from '../entities/sighting.entity';
 
 export class CreateSightingDto {
   @ApiProperty()
@@ -60,8 +61,8 @@ export class CreateSightingDto {
   @IsOptional()
   protectedAreaGateId?: string;
 
-  @ApiProperty({ required: false, example: 'morning' })
-  @IsString()
+  @ApiProperty({ required: false, enum: SafariSession, example: 'MORNING' })
+  @IsEnum(SafariSession)
   @IsOptional()
-  safariSession?: string;
+  safariSession?: SafariSession;
 }

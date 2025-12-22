@@ -6,6 +6,39 @@
 
 <!-- NEW ENTRIES GO HERE. DO NOT EDIT BELOW THIS LINE -->
 
+### [0.2.4] — 2025-12-23 {#v0-2-4}
+
+**Summary**: Stabilization and Hardening of MVP Slice.
+
+**Changes**:
+
+- **Auth Hardening**:
+  - Integrated `@nestjs/throttler` for rate-limiting on registration (5/min) and login (5/min).
+  - Added security logging for failed login attempts and registration rejections.
+- **Sighting API Hardening**:
+  - Added strict validation for `speciesId` existence before record creation.
+  - Implemented checks for future-dated sightings and coordinate range validation.
+  - Added logging for rejected sighting attempts.
+- **Privacy Assurance**:
+  - Created `PrivacyInterceptor` (Global) as a last-line of defense to strip `raw_lat`, `raw_lng`, and `raw_point` from all outgoing responses.
+- **Error Handling & Observability**:
+  - Implemented a unified `AllExceptionsFilter` for clean, non-leaky error responses.
+  - Added `LoggingInterceptor` for standardized request/response duration monitoring.
+- **Testing**:
+  - Added unit and stabilization tests for `PrivacyInterceptor`, `AuthService`, and `SightingsService`.
+
+**Files touched**:
+
+- `services/api/src/common/*`
+- `services/api/src/auth/auth.service.ts`
+- `services/api/src/auth/auth.controller.ts`
+- `services/api/src/sightings/sightings.service.ts`
+- `services/api/src/main.ts`
+- `services/api/src/app.module.ts`
+- `COMPLETE_DOCUMENTATION.md`
+
+**PR Link**: [https://github.com/aneel3692001/wildlog/pull/42](https://github.com/aneel3692001/wildlog/pull/42)
+
 ### [0.2.3] — 2025-12-22 {#v0-2-3}
 
 **Summary**: Full Vertical Slice Implementation (Auth, Verification, Create Sighting, My Sightings).
