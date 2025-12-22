@@ -58,7 +58,7 @@ export class StorageService implements OnModuleInit {
     return `${this.mediaBucket}/${fileName}`;
   }
 
-  async getFileUrl(fileName: string) {
+  getFileUrl(fileName: string) {
     return `/api/v1/media/stream?key=${fileName}`;
   }
 }
