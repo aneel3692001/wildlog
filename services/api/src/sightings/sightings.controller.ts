@@ -57,7 +57,7 @@ export class SightingsController {
     return this.sightingsService.confirmMedia(id, dto, req.user);
   }
 
-  @Get('my')
+  @Get('mine')
   @ApiOperation({ summary: 'Get current user sightings' })
   findAllMy(@Request() req: { user: RequestUser }) {
     return this.sightingsService.findAllMy(req.user.userId);

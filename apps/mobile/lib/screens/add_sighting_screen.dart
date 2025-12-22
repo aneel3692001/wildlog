@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:go_router/go_router.dart';
+import '../services/api_service.dart';
 
 class AddSightingScreen extends ConsumerStatefulWidget {
   const AddSightingScreen({super.key});
@@ -15,6 +17,68 @@ class _AddSightingScreenState extends ConsumerState<AddSightingScreen> {
   String? _selectedGate;
   String? _selectedSpecies;
   int _count = 1;
+  bool _isSubmitting = false;
+
+  // Dummy UUIDs for MVP vertical slice (to match seeded data)
+  final Map<String, String> _speciesIds = {
+    'tiger': '00000000-0000-0000-0000-000000000001',
+    'leopard': '00000000-0000-0000-0000-000000000002',
+    'unknown': '00000000-0000-0000-0000-000000000000',
+  };
+
+  final Map<String, String> _parkIds = {
+    'kanha': '11111111-1111-1111-1111-111111111111',
+    'bandhavgarh': '11111111-1111-1111-1111-222222222222',
+  };
+
+  final Map<String, String> _gateIds = {
+    'khatia': '22222222-2222-2222-2222-111111111111',
+    'mukki': '22222222-2222-2222-2222-222222222222',
+  };
+
+  Future<void> _submitSighting() async {
+    if (_selectedSpecies == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select a species')),
+      );
+      return;
+    }
+
+    setState(() => _isSubmitting = true);
+
+    try {
+      final api = ref.read(apiServiceProvider);
+      final data = {
+        'speciesId': _speciesIds[_selectedSpecies],
+        'count': _count,
+        'observedAt': DateTime.now().toIso8601String(),
+        'isInsideProtectedArea': _isInsidePark,
+        if (_isInsidePark) ...{
+          'protectedAreaId': _parkIds[_selectedPark],
+          'protectedAreaGateId': _gateIds[_selectedGate],
+        },
+        'latitude': 22.33, // Target coordinates (Kanha area)
+        'longitude': 80.61,
+      };
+
+      await api.createSighting(data);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Sighting logged successfully!')),
+        );
+        context.pop();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to log sighting: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +157,8 @@ class _AddSightingScreenState extends ConsumerState<AddSightingScreen> {
                 DropdownMenuItem(value: 'tiger', child: Text('Bengal Tiger')),
                 DropdownMenuItem(
                     value: 'leopard', child: Text('Indian Leopard')),
-                DropdownMenuItem(value: 'unknown', child: Text('Unknown')),
+                DropdownMenuItem(
+                    value: 'unknown', child: Text('Unknown Species')),
               ],
               onChanged: (val) => setState(() => _selectedSpecies = val),
             ),
@@ -116,17 +181,15 @@ class _AddSightingScreenState extends ConsumerState<AddSightingScreen> {
             ),
             const SizedBox(height: 48),
             ElevatedButton(
-              onPressed: () {
-                // Submit logic
-                print(
-                    'Logging sighting: $_selectedSpecies at $_selectedPark/$_selectedGate');
-              },
+              onPressed: _isSubmitting ? null : _submitSighting,
               style: ElevatedButton.styleFrom(
                 minimumSize: const Size(double.infinity, 56),
                 backgroundColor: const Color(0xFF40916C),
                 foregroundColor: Colors.white,
               ),
-              child: const Text('Log Sighting'),
+              child: _isSubmitting
+                  ? const CircularProgressIndicator(color: Colors.white)
+                  : const Text('Log Sighting'),
             ),
           ],
         ),

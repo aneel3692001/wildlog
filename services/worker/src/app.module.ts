@@ -4,7 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { BullModule } from '@nestjs/bullmq';
 import { ScheduleModule } from '@nestjs/schedule';
 import { MediaProcessor } from './media/media.processor';
-import { SightingMedia } from './media/entities/sighting-media.entity';
+import { Media } from './media/entities/media.entity';
 import { HotspotService } from './hotspots/hotspot.service';
 
 @Module({
@@ -23,14 +23,17 @@ import { HotspotService } from './hotspots/hotspot.service';
         host: configService.get<string>('DB_HOST', 'localhost'),
         port: configService.get<number>('DB_PORT', 5443),
         username: configService.get<string>('POSTGRES_USER', 'wildlog'),
-        password: configService.get<string>('POSTGRES_PASSWORD', 'wildlog_pass'),
+        password: configService.get<string>(
+          'POSTGRES_PASSWORD',
+          'wildlog_pass',
+        ),
         database: configService.get<string>('POSTGRES_DB', 'wildlog'),
-        entities: [SightingMedia],
+        entities: [Media],
         synchronize: false,
       }),
       inject: [ConfigService],
     }),
-    TypeOrmModule.forFeature([SightingMedia]),
+    TypeOrmModule.forFeature([Media]),
     BullModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({

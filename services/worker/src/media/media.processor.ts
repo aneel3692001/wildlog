@@ -26,8 +26,14 @@ export class MediaProcessor extends WorkerHost {
       accessKey: this.configService.get<string>('S3_ACCESS_KEY'),
       secretKey: this.configService.get<string>('S3_SECRET_KEY'),
     });
-    this.mediaBucket = this.configService.get<string>('S3_BUCKET_MEDIA', 'wildlog-media');
-    this.derivBucket = this.configService.get<string>('S3_BUCKET_DERIV', 'wildlog-derivatives');
+    this.mediaBucket = this.configService.get<string>(
+      'S3_BUCKET_MEDIA',
+      'wildlog-media',
+    );
+    this.derivBucket = this.configService.get<string>(
+      'S3_BUCKET_DERIV',
+      'wildlog-derivatives',
+    );
   }
 
   async process(job: Job<any, any, string>): Promise<any> {
@@ -36,7 +42,10 @@ export class MediaProcessor extends WorkerHost {
 
     try {
       // 1. Get original buffer from uploads
-      const dataStream = await this.minioClient.getObject(this.mediaBucket, objectKey);
+      const dataStream = await this.minioClient.getObject(
+        this.mediaBucket,
+        objectKey,
+      );
       const chunks: Buffer[] = [];
       for await (const chunk of dataStream) {
         chunks.push(chunk as Buffer);
@@ -44,7 +53,7 @@ export class MediaProcessor extends WorkerHost {
       const originalBuffer = Buffer.concat(chunks);
 
       // 2. Strip EXIF and Generate Derivatives
-      
+
       const mediumBuffer = await sharp(originalBuffer)
         .resize(1200, 1200, { fit: 'inside', withoutEnlargement: true })
         .toBuffer();
@@ -57,13 +66,25 @@ export class MediaProcessor extends WorkerHost {
       const sanitizedKey = `sanitized/${mediaId}.webp`;
       const thumbKey = `thumb/${mediaId}.webp`;
 
-      await this.minioClient.putObject(this.derivBucket, sanitizedKey, mediumBuffer, mediumBuffer.length, {
-        'Content-Type': 'image/webp',
-      });
+      await this.minioClient.putObject(
+        this.derivBucket,
+        sanitizedKey,
+        mediumBuffer,
+        mediumBuffer.length,
+        {
+          'Content-Type': 'image/webp',
+        },
+      );
 
-      await this.minioClient.putObject(this.derivBucket, thumbKey, thumbnailBuffer, thumbnailBuffer.length, {
-        'Content-Type': 'image/webp',
-      });
+      await this.minioClient.putObject(
+        this.derivBucket,
+        thumbKey,
+        thumbnailBuffer,
+        thumbnailBuffer.length,
+        {
+          'Content-Type': 'image/webp',
+        },
+      );
 
       // 4. Update Database
       await this.mediaRepo.update(mediaId, {
@@ -76,9 +97,9 @@ export class MediaProcessor extends WorkerHost {
       console.log(`Media ${mediaId} processed successfully.`);
     } catch (error) {
       console.error(`Error processing media ${mediaId}:`, error);
-      await this.mediaRepo.update(mediaId, { 
+      await this.mediaRepo.update(mediaId, {
         sanitizeStatus: ProcessingStatus.FAILED,
-        thumbStatus: ProcessingStatus.FAILED 
+        thumbStatus: ProcessingStatus.FAILED,
       });
       throw error;
     }
