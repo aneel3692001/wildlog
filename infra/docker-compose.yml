@@ -1,0 +1,58 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgis/postgis:15-3.3
+    container_name: wildlog-db
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-wildlog}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wildlog_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-wildlog}
+    ports:
+      - "5443:5432" # Map to external 5443 to avoid conflicts with local postgres
+    volumes:
+      - wildlog-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wildlog"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: wildlog-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - wildlog-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+
+  minio:
+    image: minio/minio
+    container_name: wildlog-minio
+    restart: always
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-wildlog_minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-wildlog_minio_pass}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - wildlog-minio-data:/data
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  wildlog-db-data:
+  wildlog-redis-data:
+  wildlog-minio-data:

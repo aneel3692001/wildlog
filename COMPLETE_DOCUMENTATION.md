@@ -1,0 +1,239 @@
+# WildLog - Complete Documentation
+
+> **SINGLE SOURCE OF TRUTH**: This file is the absolute source of truth for the WildLog project. Every code change, config change, infra change, schema change, or behavior change MUST update this file in the same commit/PR.
+
+## 1. Product Overview
+
+**WildLog** is an India-first, conservation-focused community application for logging mammal and animal sightings. Inspired by tools like eBird, WildLog is strictly for mammals (no birds, no insects) and prioritizes conservation and data privacy over social media engagement.
+
+## 2. MVP Scope
+
+- **Authentication**: Email + Password with mandatory email verification (JWT-based).
+- **User Profile**: Display name, India-only City/State, Bio, validated Social Links.
+- **Sightings**: Log species (India mammals), count, behavior, optional notes, 1-5 photos, and location.
+- **Hotspots**: Aggregated sighting data (last 7/30 days). Masks exact locations in protected areas.
+- **Admin**: NocoDB over Postgres for managing species, protected areas, and moderation.
+
+## 3. Conservation & Privacy Rules
+
+### Protected Areas (India)
+
+- **Inside Protected Areas**: NEVER show GPS coordinates publicly. Users select Park > Gate > Session. NO precise pins.
+- **Outside Protected Areas**: Automatic GPS capture, but coordinates are rounded or geohashed (H3/Grid) for public view.
+- **Sensitive Species**: Mask coordinates regardless of location.
+- **Media**: Mandatory EXIF stripping on upload.
+
+## 4. Architecture (Hybrid Option A)
+
+- **Static Content**: Unified via Hostinger (Shared Hosting).
+- **API & Services**: Home Server / VPS running NestJS, PostgreSQL, Redis, MinIO via Docker.
+- **Network**: Cloudflare Tunnel for secure exposure of home-server services.
+
+## 5. Tech Stack
+
+- **Mobile**: Flutter
+- **Backend**: NestJS (TypeScript)
+- **Database**: PostgreSQL + PostGIS
+- **Object Storage**: MinIO (S3 Compatible)
+- **Cache/Queue**: Redis + BullMQ
+- **Maps**: MapLibre / OpenStreetMap (Free/Open Source components only)
+
+## 6. Repository Structure
+
+```text
+/COMPLETE_DOCUMENTATION.md
+/README.md
+/CONTRIBUTING.md
+/apps/mobile        (Flutter)
+/services/api       (NestJS)
+/services/worker    (Image + Hotspot jobs)
+/infra              (Docker compose, Proxy)
+/docs-assets        (Diagrams)
+```
+
+## 7. Local Setup (Docker)
+
+The following infrastructure is managed via Docker Compose in the `/infra` directory:
+
+- **PostgreSQL (PostGIS)**: Port `5443` (mapped from `5432`)
+- **Redis**: Port `6379`
+- **MinIO**: Port `9000` (API), `9001` (Console)
+
+**Steps to start:**
+
+1. Copy `.env.example` to `.env`.
+2. Navigate to `infra/`.
+3. Run `docker-compose up -d`.
+
+## 8. Environment Variables
+
+Stored in `.env` at the root. Key variables:
+
+- `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`: Database credentials.
+- `REDIS_HOST`, `REDIS_PORT`: Cache configuration.
+- `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`: Object storage root credentials.
+- `JWT_SECRET`: Authentication secret.
+
+## 9. Database Schema
+
+### Core Tables (PostgreSQL + PostGIS)
+
+- **users**: Authentication data.
+- **user_profiles**: User descriptive data (city, state, bio, social links).
+- **species**: Indian mammal list (includes `isSensitive` flag).
+- **protected_areas**: Boundaries and metadata for NPs/Sanctuaries.
+- **protected_area_gates**: Safari gates belonging to areas.
+- **sightings**: Primary log entries (raw GPS, park/gate/session, animal count).
+- **sighting_media**: Links to photos in MinIO with processing status.
+- **hotspot_aggregates**: Precomputed data for map/hotspot display.
+
+## 10. Seed Data (India parks, gates, species)
+
+The system automatically seeds a list of major Indian mammals (Tiger, Elephant, etc.) and major National Parks (Kanha, Bandhavgarh, Corbett, etc.) on application bootstrap if the tables are empty.
+
+## 11. API Reference
+
+### Auth
+
+- `POST /auth/register`: Register with email, password, and profile data.
+- `POST /auth/login`: Login to receive JWT.
+- `POST /auth/verify-email`: Verify email using the token received.
+
+### Sightings
+
+- `POST /sightings`: Log a new sighting (protected area or outside).
+- `GET /sightings/my`: List sightings for the current user.
+- `POST /sightings/:id/media`: Upload photo for a sighting (multipart).
+- `GET /sightings/:id`: Detail view of a sighting.
+
+### Hotspots
+
+- `GET /sightings/hotspots`: Get aggregated hotspots (7d/30d windows).
+
+## 12. Hotspot Aggregation Logic
+
+- **Worker Cron**: Runs every hour.
+- **Inside Protected Areas**: Aggregated by `(species, protectedArea, gate, window)`.
+- **Outside Protected Areas**: Aggregated by `(species, geog_grid, window)`. Uses PostGIS `ST_SnapToGrid` (approx. 10km grid).
+- **Masking**: Exact locations are NEVER returned in public hotspot APIs.
+
+## 13. Media Pipeline
+
+1. **Upload**: User uploads original file via API.
+2. **Storage**: Stored in MinIO `originals/` bucket.
+3. **Queue**: Job pushed to BullMQ `media-processing`.
+4. **Worker**:
+   - Downloads original.
+   - Strips EXIF metadata (using Sharp).
+   - Generates `medium` (1200px) and `thumbnail` (300px) WebP derivatives.
+   - Updates `sighting_media` table with processed URLs.
+
+## 14. Flutter App Screens & Navigation
+
+- **Login/Register**: Auth flow.
+- **Home**: View Hotspots and latest sightings.
+- **Add Sighting**: Multi-step flow (Location Selection > Species > Media).
+- **My Profile**: View user details and sightings history.
+
+## 15. Admin & Moderation
+
+- **UI**: NocoDB connected directly to Postgres.
+- **Roles**: User, Moderator, Admin.
+
+## 16. CI/CD
+
+### Workflows
+
+Managed via GitHub Actions in `.github/workflows/`:
+
+- **api-ci.yml**: Runs `npm ci`, `npm run lint`, and `npm test` for `services/api`.
+- **worker-ci.yml**: Runs `npm ci`, `npm run lint`, and `npm test` for `services/worker`.
+- **mobile-ci.yml**: Runs `flutter pub get`, `flutter analyze`, and `flutter test` for `apps/mobile`.
+
+### Local Execution
+
+To run checks locally:
+
+- **API/Worker**: `npm run lint && npm test` inside the respective service directory.
+- **Mobile**: `flutter analyze && flutter test` inside the `apps/mobile` directory.
+
+### Repository Hygiene
+
+- **Dependabot**: Configured for weekly dependency updates (Node + Pub).
+- **EditorConfig**: Standardized indentation (2 spaces) and line endings.
+- **Git Attributes**: Forced LF line endings for all text files.
+
+## 17. Repository Governance
+
+### 17.1 Version History Discipline
+
+- Every entry in "## 19. Version History / Changelog" MUST correspond to a real GitHub PR.
+- The "PR Link" field MUST contain an actual GitHub PR URL.
+- Entries with "TBD" are NOT allowed going forward.
+- Version entries must be appended ONLY AFTER the PR is created.
+
+### 17.2 Push & Release Workflow (MANDATORY)
+
+For EVERY change (code, infra, docs):
+
+1. Create a branch: `feature/<short-scope>`
+2. Commit changes with clear conventional messages.
+3. Push branch to GitHub.
+4. Open a Pull Request.
+5. **ONLY THEN**:
+   - Append a new version entry in `COMPLETE_DOCUMENTATION.md`.
+   - Include: Version (SemVer), Date, Summary, Bullet list of changes, Files touched, and PR link.
+
+### 17.3 Version Ownership
+
+- Contributors may propose changes.
+- Version numbers are controlled by the project owner.
+- **Default rule**:
+  - **Patch bump** (0.1.x) for infra, CI, docs, refactors.
+  - **Minor bump** (0.x.0) only when new user-facing capability is added.
+
+## 18. Deployment
+
+- **API/DB/Storage**: Home Server via Docker + Cloudflare Tunnel.
+- **App**: Flutter builds (Android/iOS).
+
+## 19. Version History / Changelog (Append-only)
+
+### [0.1.1] - 2025-12-22
+
+**Summary**: Initialized CI/CD and repository hygiene.
+
+**Changes**:
+
+- Added GitHub Actions for API, Worker, and Mobile CI.
+- Configured Dependabot for weekly updates.
+- Added `.editorconfig` and `.gitattributes`.
+- Consolidated release notes into `COMPLETE_DOCUMENTATION.md`.
+- Fixed Postgres port mapping in `docker-compose.yml`.
+
+**Files touched**:
+
+- `.github/workflows/*.yml`
+- `.github/dependabot.yml`
+- `.editorconfig`
+- `.gitattributes`
+- `infra/docker-compose.yml`
+- `COMPLETE_DOCUMENTATION.md`
+
+**PR Link**: [TBD]
+
+### [0.1.0] - 2025-12-22
+
+**Summary**: Initial Project Scaffolding.
+
+**Changes**:
+
+- Created repository structure and core documentation.
+- Infrastructure setup (PostGIS, Redis, MinIO).
+- Backend core (Auth, Sightings, Media Pipeline).
+- Mobile scaffold (Conservation Dark theme).
+- Seed data for Indian mammals and Parks.
+
+**Files touched**: Root files, `services/*`, `apps/*`, `infra/*`.
+
+**PR Link**: [N/A - Initial commit]
