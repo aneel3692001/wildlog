@@ -52,6 +52,22 @@ class MySightingsScreen extends ConsumerWidget {
                 // ignore: deprecated_member_use
                 color: Colors.white.withOpacity(0.05),
                 child: ListTile(
+                  leading: (s['media'] != null &&
+                          (s['media'] as List).isNotEmpty)
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: (s['media'][0]['thumbStatus'] == 'DONE')
+                              ? Image.network(
+                                  "/api/v1/media/${s['media'][0]['id']}/thumb", // Simplified for MVP
+                                  width: 48,
+                                  height: 48,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (c, e, s) =>
+                                      const Icon(Icons.photo),
+                                )
+                              : const Icon(Icons.sync, color: Colors.blueGrey),
+                        )
+                      : const Icon(Icons.photo, color: Colors.white10),
                   title: Text(species,
                       style: const TextStyle(fontWeight: FontWeight.bold)),
                   subtitle: Text(location),

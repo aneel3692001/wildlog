@@ -187,7 +187,7 @@ export class SightingsService {
   async findAllMy(userId: string) {
     const sightings = await this.sightingsRepo.find({
       where: { user: { id: userId } },
-      relations: ['species', 'protectedArea', 'gate'],
+      relations: ['species', 'protectedArea', 'gate', 'media'],
       order: { observedAt: 'DESC' },
     });
 
@@ -209,15 +209,32 @@ export class SightingsService {
           name: safeSighting.gate.name,
         } as any;
       }
+
+      // Map media to public URLs
+      if (safeSighting.media) {
+        safeSighting.media = (safeSighting.media as any[]).map(m => ({
+          id: m.id,
+          thumbUrl: m.thumbUrl,
+          sanitizeStatus: m.sanitizeStatus,
+          thumbStatus: m.thumbStatus,
+        })) as any;
+      }
       
       return safeSighting;
     });
   }
 
   async findOne(id: string) {
-    return this.sightingsRepo.findOne({
+    const sighting = await this.sightingsRepo.findOne({
       where: { id },
-      relations: ['species', 'protectedArea', 'gate', 'user'],
+      relations: ['species', 'protectedArea', 'gate', 'user', 'media'],
     });
+
+    if (sighting) {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { rawLat, rawLng, rawPoint, ...safeSighting } = sighting;
+      return safeSighting;
+    }
+    return null;
   }
 }

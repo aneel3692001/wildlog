@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 import 'screens/login_screen.dart';
+import 'screens/register_screen.dart';
+import 'screens/verify_screen.dart';
 import 'screens/add_sighting_screen.dart';
 import 'screens/my_sightings_screen.dart';
 
@@ -24,6 +26,14 @@ final _router = GoRouter(
     GoRoute(
       path: '/login',
       builder: (context, state) => const LoginScreen(),
+    ),
+    GoRoute(
+      path: '/register',
+      builder: (context, state) => const RegisterScreen(),
+    ),
+    GoRoute(
+      path: '/verify',
+      builder: (context, state) => const VerifyScreen(),
     ),
     GoRoute(
       path: '/add-sighting',
