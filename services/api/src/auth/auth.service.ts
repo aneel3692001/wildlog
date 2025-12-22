@@ -1,9 +1,8 @@
-import { Injectable, UnauthorizedException, ConflictException, BadRequestException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../users/users.service';
 import * as bcrypt from 'bcrypt';
 import { RegisterDto, LoginDto } from './dto/auth.dto';
-import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export class AuthService {
@@ -19,26 +18,16 @@ export class AuthService {
     }
 
     const hashedPassword = await bcrypt.hash(registerDto.password, 10);
-    const verificationToken = uuidv4();
 
     const user = await this.usersService.create({
       email: registerDto.email,
       passwordHash: hashedPassword,
-      emailVerificationToken: verificationToken,
+      isVerified: false,
     });
-
-    await this.usersService.createProfile({
-      user,
-      displayName: registerDto.displayName,
-      city: registerDto.city,
-      state: registerDto.state,
-    });
-
-    // TODO: Send verification email via Queue
-    console.log(`Verification Token for ${user.email}: ${verificationToken}`);
 
     return {
-      message: 'Registration successful. Please verify your email.',
+      message: 'Registration successful',
+      userId: user.id,
     };
   }
 
@@ -53,33 +42,25 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    if (!user.isVerified) {
-      throw new UnauthorizedException('Please verify your email first');
-    }
-
     const payload = { sub: user.id, email: user.email, role: user.role };
     return {
       access_token: await this.jwtService.signAsync(payload),
     };
   }
 
-  async verifyEmail(token: string) {
-    const user = await this.usersService.findByVerificationToken(token);
+  async getProfile(userId: string) {
+    const user = await this.usersService.findOneById(userId);
     if (!user) {
-      throw new BadRequestException('Invalid or expired verification token');
+      throw new UnauthorizedException('User not found');
     }
 
-    if (user.isVerified) {
-      return { message: 'Email already verified' };
-    }
-
-    await this.usersService.update(user.id, {
-      isVerified: true,
-      emailVerificationToken: null,
-    });
-
+    // Never expose password hash
     return {
-      message: 'Email verification successful',
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      isVerified: user.isVerified,
+      createdAt: user.createdAt,
     };
   }
 }
