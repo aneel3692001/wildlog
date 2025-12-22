@@ -313,7 +313,7 @@ For EVERY change (code, infra, docs):
 - `services/worker/src/media/entities/media.entity.ts`
 - `COMPLETE_DOCUMENTATION.md`
 
-**PR Link**: [https://github.com/aneel3692001/wildlog/pull/28](https://github.com/aneel3692001/wildlog/pull/28)
+**PR Link**: [https://github.com/aneel3692001/wildlog/pull/31](https://github.com/aneel3692001/wildlog/pull/31)
 
 ### [0.2.0] - 2025-12-22
 
