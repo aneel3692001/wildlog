@@ -7,7 +7,7 @@ It functions as a **data-driven field logbook** for wildlife enthusiasts, natura
 WildLog is inspired by the rigor and trust of platforms like eBird, but it is **strictly limited to mammals and animals**.  
 It does **not** support birds, insects, or reptiles.
 
----
+----
 
 ## What WildLog Is
 
