@@ -1,0 +1,9 @@
+<svg width="800" height="200" viewBox="0 0 800 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="800" height="200" fill="#0a1f16"/>
+  <!-- Abstract Terrain Lines -->
+  <path d="M0 160 L150 120 L300 150 L450 110 L600 140 L800 100 L800 200 L0 200 Z" fill="#1b4332"/>
+  <path d="M0 180 L200 160 L400 190 L600 150 L800 180 L800 200 L0 200 Z" fill="#6d4c41"/>
+  <!-- Text -->
+  <text x="40" y="80" font-family="Arial, sans-serif" font-size="56" font-weight="800" fill="#f5f5f5">WildLog</text>
+  <text x="42" y="115" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#f5f5f5" opacity="0.8">Log wildlife. Protect what matters.</text>
+</svg>
