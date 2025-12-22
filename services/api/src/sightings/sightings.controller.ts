@@ -20,22 +20,22 @@ export class SightingsController {
     return this.sightingsService.create(createSightingDto, req.user);
   }
 
-  @Post(':id/media')
-  @UseInterceptors(FileInterceptor('file'))
-  @ApiConsumes('multipart/form-data')
-  @ApiBody({
-    schema: {
-      type: 'object',
-      properties: {
-        file: { type: 'string', format: 'binary' },
-      },
-    },
-  })
-  @ApiOperation({ summary: 'Upload media for a sighting' })
-  uploadMedia(@Param('id') _id: string, @UploadedFile() _file: Express.Multer.File, @Request() _req: { user: RequestUser }) {
-    // Legacy endpoint - to be deprecated
-    throw new Error('Use presign/confirm flow instead');
-  }
+  // @Post(':id/media')
+  // @UseInterceptors(FileInterceptor('file'))
+  // @ApiConsumes('multipart/form-data')
+  // @ApiBody({
+  //   schema: {
+  //     type: 'object',
+  //     properties: {
+  //       file: { type: 'string', format: 'binary' },
+  //     },
+  //     },
+  // })
+  // @ApiOperation({ summary: 'Upload media for a sighting' })
+  // uploadMedia(@Param('id') _id: string, @UploadedFile() _file: Express.Multer.File, @Request() _req: { user: RequestUser }) {
+  //   // Legacy endpoint - to be deprecated
+  //   throw new Error('Use presign/confirm flow instead');
+  // }
 
   @Post(':id/media/presign')
   @ApiOperation({ summary: 'Get presigned URL for media upload' })
