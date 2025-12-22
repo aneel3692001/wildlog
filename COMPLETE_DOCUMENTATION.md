@@ -199,6 +199,38 @@ For EVERY change (code, infra, docs):
 
 ## 19. Version History / Changelog (Append-only)
 
+### [0.1.3] - 2025-12-22
+
+**Summary**: Fixed CODEOWNERS and tightened release discipline.
+
+**Changes**:
+
+- Moved `CODEOWNERS` to `.github/CODEOWNERS` for proper GitHub recognition.
+- Updated Section 17.1 to enforce stricter release note rules (no "TBD", entries added only after PR).
+- Removed legacy `CODEOWNERS.md` or root-level `CODEOWNERS` files.
+
+**Files touched**:
+
+- `.github/CODEOWNERS`
+- `COMPLETE_DOCUMENTATION.md`
+
+**PR Link**: [https://github.com/aneel3692001/wildlog/pull/24](https://github.com/aneel3692001/wildlog/pull/24)
+
+### [0.1.2] - 2025-12-22
+
+**Summary**: Added Auto-merge guidance to governance.
+
+**Changes**:
+
+- Added Section 17.4 with recommendations for GitHub Auto-merge.
+- Updated repository governance documentation.
+
+**Files touched**:
+
+- `COMPLETE_DOCUMENTATION.md`
+
+**PR Link**: [https://github.com/aneel3692001/wildlog/pull/23](https://github.com/aneel3692001/wildlog/pull/23)
+
 ### [0.1.1] - 2025-12-22
 
 **Summary**: Initialized CI/CD and repository hygiene.
