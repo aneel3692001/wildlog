@@ -2,6 +2,163 @@
 
 > **SINGLE SOURCE OF TRUTH**: This file is the absolute source of truth for the WildLog project. Every code change, config change, infra change, schema change, or behavior change MUST update this file in the same commit/PR.
 
+## Changelog
+
+<!-- NEW ENTRIES GO HERE. DO NOT EDIT BELOW THIS LINE -->
+
+### [0.2.2] - 2025-12-22
+
+**Summary**: Routine dependency maintenance.
+
+**Changes**:
+
+- Bumped `nodemailer` from 7.0.11 to 7.0.12 in API service.
+- Bumped `build_runner` from 2.4.13 to 2.5.4 in Mobile app.
+- Bumped `intl` from 0.18.1 to 0.20.2 in Mobile app.
+
+**PR Links**:
+
+- [https://github.com/aneel3692001/wildlog/pull/28](https://github.com/aneel3692001/wildlog/pull/28)
+- [https://github.com/aneel3692001/wildlog/pull/29](https://github.com/aneel3692001/wildlog/pull/29)
+- [https://github.com/aneel3692001/wildlog/pull/30](https://github.com/aneel3692001/wildlog/pull/30)
+
+### [0.2.1] - 2025-12-22
+
+**Summary**: Finalized MVP Database Schema with PostGIS support and conservation rules.
+
+**Changes**:
+
+- Updated `users`, `species`, `sightings`, `protected_areas`, `gates`, and `media` entities to match MVP specifications.
+- Implemented snake_case mapping for all database columns.
+- Added PostGIS geometry support for `protected_areas` and `sightings`.
+- Added location masking fields (`public_grid_id`, `safari_session`) to `Sighting`.
+- Provided SQL migration script for manual indexes and extensions.
+
+**Files touched**:
+
+- `services/api/src/users/entities/user.entity.ts`
+- `services/api/src/species/entities/species.entity.ts`
+- `services/api/src/places/entities/protected-area.entity.ts`
+- `services/api/src/places/entities/gate.entity.ts`
+- `services/api/src/sightings/entities/sighting.entity.ts`
+- `services/api/src/sightings/entities/media.entity.ts`
+- `services/worker/src/media/entities/media.entity.ts`
+- `COMPLETE_DOCUMENTATION.md`
+
+**PR Link**: [https://github.com/aneel3692001/wildlog/pull/31](https://github.com/aneel3692001/wildlog/pull/31)
+
+### [0.2.0] - 2025-12-22
+
+**Summary**: Implemented secure MinIO presigned upload flow with server-side sanitization.
+
+**Changes**:
+
+- Added `S3/MinIO` integration to `StorageService` using new env vars.
+- Added `/presign` and `/confirm` endpoints for sightings media.
+- Implemented `MediaController` for secure, proxied media streaming.
+- Updated `MediaProcessor` in worker to perform EXIF stripping and derivative generation.
+- Added `MediaStatus` tracking and size verification.
+
+**Files touched**:
+
+- `services/api/src/storage/storage.service.ts`
+- `services/api/src/sightings/sightings.controller.ts`
+- `services/api/src/sightings/sightings.service.ts`
+- `services/api/src/media/media.controller.ts`
+- `services/worker/src/media/media.processor.ts`
+- `COMPLETE_DOCUMENTATION.md`
+
+**PR Link**: [https://github.com/aneel3692001/wildlog/pull/27](https://github.com/aneel3692001/wildlog/pull/27)
+
+### [0.1.4] - 2025-12-22
+
+**Summary**: Locked MVP scope and defined build milestones.
+
+**Changes**:
+
+- Added Section 20: "MVP Scope Lock (Non-Negotiable)".
+- Added Section 21: "MVP Build Plan" with 8 milestones.
+- Formalized product principles (India-first, No social, Conservation-first).
+
+**Files touched**:
+
+- `COMPLETE_DOCUMENTATION.md`
+
+**PR Link**: [https://github.com/aneel3692001/wildlog/pull/26](https://github.com/aneel3692001/wildlog/pull/26)
+
+### [0.1.3] - 2025-12-22
+
+**Summary**: Fixed CODEOWNERS and tightened release discipline.
+
+**Changes**:
+
+- Moved `CODEOWNERS` to `.github/CODEOWNERS` for proper GitHub recognition.
+- Updated Section 17.1 to enforce stricter release note rules (no "TBD", entries added only after PR).
+- Removed legacy `CODEOWNERS.md` or root-level `CODEOWNERS` files.
+
+**Files touched**:
+
+- `.github/CODEOWNERS`
+- `COMPLETE_DOCUMENTATION.md`
+
+**PR Link**: [https://github.com/aneel3692001/wildlog/pull/24](https://github.com/aneel3692001/wildlog/pull/24)
+
+### [0.1.2] - 2025-12-22
+
+**Summary**: Added Auto-merge guidance to governance.
+
+**Changes**:
+
+- Added Section 17.4 with recommendations for GitHub Auto-merge.
+- Updated repository governance documentation.
+
+**Files touched**:
+
+- `COMPLETE_DOCUMENTATION.md`
+
+**PR Link**: [https://github.com/aneel3692001/wildlog/pull/23](https://github.com/aneel3692001/wildlog/pull/23)
+
+### [0.1.1] - 2025-12-22
+
+**Summary**: Initialized CI/CD and repository hygiene.
+
+**Changes**:
+
+- Added GitHub Actions for API, Worker, and Mobile CI.
+- Configured Dependabot for weekly updates.
+- Added `.editorconfig` and `.gitattributes`.
+- Consolidated release notes into `COMPLETE_DOCUMENTATION.md`.
+- Fixed Postgres port mapping in `docker-compose.yml`.
+
+**Files touched**:
+
+- `.github/workflows/*.yml`
+- `.github/dependabot.yml`
+- `.editorconfig`
+- `.gitattributes`
+- `infra/docker-compose.yml`
+- `COMPLETE_DOCUMENTATION.md`
+
+**PR Link**: [https://github.com/aneel3692001/wildlog/pull/1](https://github.com/aneel3692001/wildlog/pull/1)
+
+### [0.1.0] - 2025-12-22
+
+**Summary**: Initial Project Scaffolding.
+
+**Changes**:
+
+- Created repository structure and core documentation.
+- Infrastructure setup (PostGIS, Redis, MinIO).
+- Backend core (Auth, Sightings, Media Pipeline).
+- Mobile scaffold (Conservation Dark theme).
+- Seed data for Indian mammals and Parks.
+
+**Files touched**: Root files, `services/*`, `apps/*`, `infra/*`.
+
+**PR Link**: [N/A - Initial commit]
+
+---
+
 ## 1. Product Overview
 
 **WildLog** is an India-first, conservation-focused community application for logging mammal and animal sightings. Inspired by tools like eBird, WildLog is strictly for mammals (no birds, no insects) and prioritizes conservation and data privacy over social media engagement.
@@ -303,156 +460,3 @@ For EVERY change (code, infra, docs):
 - **Milestone 6**: My Sightings & Detail Views.
 - **Milestone 7**: Hotspot Aggregation Engine (Grid + PA stats).
 - **Milestone 8**: Admin Moderation UI (NocoDB/Simple CRUD).
-
-## 19. Version History / Changelog (Append-only)
-
-### [0.2.2] - 2025-12-22
-
-**Summary**: Routine dependency maintenance.
-
-**Changes**:
-
-- Bumped `nodemailer` from 7.0.11 to 7.0.12 in API service.
-- Bumped `build_runner` from 2.4.13 to 2.5.4 in Mobile app.
-- Bumped `intl` from 0.18.1 to 0.20.2 in Mobile app.
-
-**PR Links**:
-
-- [https://github.com/aneel3692001/wildlog/pull/28](https://github.com/aneel3692001/wildlog/pull/28)
-- [https://github.com/aneel3692001/wildlog/pull/29](https://github.com/aneel3692001/wildlog/pull/29)
-- [https://github.com/aneel3692001/wildlog/pull/30](https://github.com/aneel3692001/wildlog/pull/30)
-
-### [0.2.1] - 2025-12-22
-
-**Summary**: Finalized MVP Database Schema with PostGIS support and conservation rules.
-
-**Changes**:
-
-- Updated `users`, `species`, `sightings`, `protected_areas`, `gates`, and `media` entities to match MVP specifications.
-- Implemented snake_case mapping for all database columns.
-- Added PostGIS geometry support for `protected_areas` and `sightings`.
-- Added location masking fields (`public_grid_id`, `safari_session`) to `Sighting`.
-- Provided SQL migration script for manual indexes and extensions.
-
-**Files touched**:
-
-- `services/api/src/users/entities/user.entity.ts`
-- `services/api/src/species/entities/species.entity.ts`
-- `services/api/src/places/entities/protected-area.entity.ts`
-- `services/api/src/places/entities/gate.entity.ts`
-- `services/api/src/sightings/entities/sighting.entity.ts`
-- `services/api/src/sightings/entities/media.entity.ts`
-- `services/worker/src/media/entities/media.entity.ts`
-- `COMPLETE_DOCUMENTATION.md`
-
-**PR Link**: [https://github.com/aneel3692001/wildlog/pull/31](https://github.com/aneel3692001/wildlog/pull/31)
-
-### [0.2.0] - 2025-12-22
-
-**Summary**: Implemented secure MinIO presigned upload flow with server-side sanitization.
-
-**Changes**:
-
-- Added `S3/MinIO` integration to `StorageService` using new env vars.
-- Added `/presign` and `/confirm` endpoints for sightings media.
-- Implemented `MediaController` for secure, proxied media streaming.
-- Updated `MediaProcessor` in worker to perform EXIF stripping and derivative generation.
-- Added `MediaStatus` tracking and size verification.
-
-**Files touched**:
-
-- `services/api/src/storage/storage.service.ts`
-- `services/api/src/sightings/sightings.controller.ts`
-- `services/api/src/sightings/sightings.service.ts`
-- `services/api/src/media/media.controller.ts`
-- `services/worker/src/media/media.processor.ts`
-- `COMPLETE_DOCUMENTATION.md`
-
-**PR Link**: [https://github.com/aneel3692001/wildlog/pull/27](https://github.com/aneel3692001/wildlog/pull/27)
-
-### [0.1.4] - 2025-12-22
-
-**Summary**: Locked MVP scope and defined build milestones.
-
-**Changes**:
-
-- Added Section 20: "MVP Scope Lock (Non-Negotiable)".
-- Added Section 21: "MVP Build Plan" with 8 milestones.
-- Formalized product principles (India-first, No social, Conservation-first).
-
-**Files touched**:
-
-- `COMPLETE_DOCUMENTATION.md`
-
-**PR Link**: [https://github.com/aneel3692001/wildlog/pull/26](https://github.com/aneel3692001/wildlog/pull/26)
-
-### [0.1.3] - 2025-12-22
-
-**Summary**: Fixed CODEOWNERS and tightened release discipline.
-
-**Changes**:
-
-- Moved `CODEOWNERS` to `.github/CODEOWNERS` for proper GitHub recognition.
-- Updated Section 17.1 to enforce stricter release note rules (no "TBD", entries added only after PR).
-- Removed legacy `CODEOWNERS.md` or root-level `CODEOWNERS` files.
-
-**Files touched**:
-
-- `.github/CODEOWNERS`
-- `COMPLETE_DOCUMENTATION.md`
-
-**PR Link**: [https://github.com/aneel3692001/wildlog/pull/24](https://github.com/aneel3692001/wildlog/pull/24)
-
-### [0.1.2] - 2025-12-22
-
-**Summary**: Added Auto-merge guidance to governance.
-
-**Changes**:
-
-- Added Section 17.4 with recommendations for GitHub Auto-merge.
-- Updated repository governance documentation.
-
-**Files touched**:
-
-- `COMPLETE_DOCUMENTATION.md`
-
-**PR Link**: [https://github.com/aneel3692001/wildlog/pull/23](https://github.com/aneel3692001/wildlog/pull/23)
-
-### [0.1.1] - 2025-12-22
-
-**Summary**: Initialized CI/CD and repository hygiene.
-
-**Changes**:
-
-- Added GitHub Actions for API, Worker, and Mobile CI.
-- Configured Dependabot for weekly updates.
-- Added `.editorconfig` and `.gitattributes`.
-- Consolidated release notes into `COMPLETE_DOCUMENTATION.md`.
-- Fixed Postgres port mapping in `docker-compose.yml`.
-
-**Files touched**:
-
-- `.github/workflows/*.yml`
-- `.github/dependabot.yml`
-- `.editorconfig`
-- `.gitattributes`
-- `infra/docker-compose.yml`
-- `COMPLETE_DOCUMENTATION.md`
-
-**PR Link**: [https://github.com/aneel3692001/wildlog/pull/1](https://github.com/aneel3692001/wildlog/pull/1)
-
-### [0.1.0] - 2025-12-22
-
-**Summary**: Initial Project Scaffolding.
-
-**Changes**:
-
-- Created repository structure and core documentation.
-- Infrastructure setup (PostGIS, Redis, MinIO).
-- Backend core (Auth, Sightings, Media Pipeline).
-- Mobile scaffold (Conservation Dark theme).
-- Seed data for Indian mammals and Parks.
-
-**Files touched**: Root files, `services/*`, `apps/*`, `infra/*`.
-
-**PR Link**: [N/A - Initial commit]
