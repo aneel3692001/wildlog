@@ -123,17 +123,17 @@ To ensure security and scalability, media uploads use a presigned URL flow. Flut
 
 ### 13.1 Upload Flow Sequence
 
-1.  **Request Upload**: Flutter calls `POST /api/v1/sightings/:id/media/presign` with filename, type, and size.
-2.  **Generate URL**: Backend validates sighting ownership and user verification, generates a unique `objectKey`, and returns a 300s presigned `PUT` URL.
-3.  **Direct Upload**: Flutter `PUT` uploads the file directly to MinIO using the presigned URL.
-4.  **Confirm Upload**: Flutter calls `POST /api/v1/sightings/:id/media/confirm` with `objectKey`, `etag`, and metadata.
-5.  **Verify & Process**:
-    - Backend `HEAD`s the object in MinIO to verify existence and size.
-    - Permanent DB record is created (`status: PENDING`).
-    - Job is queued for processing.
-    - Worker downloads object from `wildlog-media` (uploads), strips ALL EXIF data (including GPS), generates a 1200px `medium` and 300px `thumb` WebP derivative.
-    - Derivatives are stored in `wildlog-derivatives`.
-    - DB record is updated (`status: PROCESSED`).
+1. **Request Upload**: Flutter calls `POST /api/v1/sightings/:id/media/presign` with filename, type, and size.
+2. **Generate URL**: Backend validates sighting ownership and user verification, generates a unique `objectKey`, and returns a 300s presigned `PUT` URL.
+3. **Direct Upload**: Flutter `PUT` uploads the file directly to MinIO using the presigned URL.
+4. **Confirm Upload**: Flutter calls `POST /api/v1/sightings/:id/media/confirm` with `objectKey`, `etag`, and metadata.
+5. **Verify & Process**:
+   - Backend `HEAD`s the object in MinIO to verify existence and size.
+   - Permanent DB record is created (`status: PENDING`).
+   - Job is queued for processing.
+   - Worker downloads object from `wildlog-media` (uploads), strips ALL EXIF data (including GPS), generates a 1200px `medium` and 300px `thumb` WebP derivative.
+   - Derivatives are stored in `wildlog-derivatives`.
+   - DB record is updated (`status: PROCESSED`).
 
 ### 13.2 Security Constraints
 
@@ -157,7 +157,29 @@ To ensure security and scalability, media uploads use a presigned URL flow. Flut
 
 - **Behavior**: Streams the processed image securely. Requires authentication.
 
-## 14. Flutter App Screens & Navigation
+## 14. MVP Database Schema (Postgres + PostGIS)
+
+The schema is designed for Indian wildlife conservation, prioritizing metadata accuracy and location privacy.
+
+### 14.1 Tables & Key Columns
+
+- **users**: ID, email, password_hash, is_verified, role.
+- **species**: Common name, scientific name, taxon_group (mammals/terrestrial), is_active. Unique on `scientific_name`.
+- **protected_areas**: Name, type (Park/Sanctuary), state, boundary (MultiPolygon).
+- **gates**: Name, protected_area_id, location (Point).
+- **sightings**:
+  - **Metadata**: Species, count, sex, age_class, behavior_tags.
+  - **Location (Private)**: raw_lat, raw_lng, raw_point (GIST indexed).
+  - **Location (Public)**: location_type, protected_area_id, gate_id, safari_session, public_grid_id, public_area_label.
+- **media**: Sighting reference, bucket, object_key, content_type, size_bytes, etag. Status: sanitize_status, thumb_status.
+
+### 14.2 Conservation Rationale
+
+- **Location Masking**: Precision coordinates (`raw_point`) are stored but never exposed in public APIs. Public views use `gate_id` or `public_grid_id` (10km grid) to prevent poaching and over-tourism.
+- **Verified Sources**: Only `is_verified` users can upload media, ensuring higher data quality.
+- **EXIF Sanitization**: Guaranteed server-side stripping of GPS metadata from photos before storage in the derivatives bucket.
+
+## 15. Flutter App Screens & Navigation
 
 - **Login/Register**: Auth flow.
 - **Home**: View Hotspots and latest sightings.
@@ -268,28 +290,32 @@ For EVERY change (code, infra, docs):
 
 ## 19. Version History / Changelog (Append-only)
 
-### [0.2.0] - 2025-12-22
+### [0.2.1] - 2025-12-22
 
-**Summary**: Implemented secure MinIO presigned upload flow with server-side sanitization.
+**Summary**: Finalized MVP Database Schema with PostGIS support and conservation rules.
 
 **Changes**:
 
-- Added `S3/MinIO` integration to `StorageService` using new env vars.
-- Added `/presign` and `/confirm` endpoints for sightings media.
-- Implemented `MediaController` for secure, proxied media streaming.
-- Updated `MediaProcessor` in worker to perform EXIF stripping and derivative generation.
-- Added `MediaStatus` tracking and size verification.
+- Updated `users`, `species`, `sightings`, `protected_areas`, `gates`, and `media` entities to match MVP specifications.
+- Implemented snake_case mapping for all database columns.
+- Added PostGIS geometry support for `protected_areas` and `sightings`.
+- Added location masking fields (`public_grid_id`, `safari_session`) to `Sighting`.
+- Provided SQL migration script for manual indexes and extensions.
 
 **Files touched**:
 
-- `services/api/src/storage/storage.service.ts`
-- `services/api/src/sightings/sightings.controller.ts`
-- `services/api/src/sightings/sightings.service.ts`
-- `services/api/src/media/media.controller.ts`
-- `services/worker/src/media/media.processor.ts`
+- `services/api/src/users/entities/user.entity.ts`
+- `services/api/src/species/entities/species.entity.ts`
+- `services/api/src/places/entities/protected-area.entity.ts`
+- `services/api/src/places/entities/gate.entity.ts`
+- `services/api/src/sightings/entities/sighting.entity.ts`
+- `services/api/src/sightings/entities/media.entity.ts`
+- `services/worker/src/media/entities/media.entity.ts`
 - `COMPLETE_DOCUMENTATION.md`
 
-**PR Link**: [https://github.com/aneel3692001/wildlog/pull/27](https://github.com/aneel3692001/wildlog/pull/27)
+**PR Link**: [https://github.com/aneel3692001/wildlog/pull/28](https://github.com/aneel3692001/wildlog/pull/28)
+
+### [0.2.0] - 2025-12-22
 
 ### [0.1.4] - 2025-12-22
 
