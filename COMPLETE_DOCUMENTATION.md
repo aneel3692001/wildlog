@@ -6,6 +6,47 @@
 
 <!-- NEW ENTRIES GO HERE. DO NOT EDIT BELOW THIS LINE -->
 
+### [0.2.5] — 2025-12-23 {#v0-2-5}
+
+**Summary**: Milestone 5 — Protected Area Logic (Park → Gate → Session) Implementation.
+
+**Backend Changes**:
+
+- **Places Read APIs**:
+  - `GET /api/v1/places/protected-areas`: Returns authenticated list of parks.
+  - `GET /api/v1/places/protected-areas/:id/gates`: Returns gates for a specific area.
+  - Added field filtering to ensure no geometry/boundary data is leaked.
+- **Sighting Enforcement**:
+  - **Protected Area Rules**: Mandatory `protectedAreaId`, `gateId`, and `safariSession` for PA sightings.
+  - **Outside Rules**: Mandatory `latitude`/`longitude` for outside sightings.
+  - **Boundary Safety Check**: Rejects outside sightings if coordinates fall inside any Protected Area boundary.
+  - **Labeling**: Implemented automatic generation of `publicAreaLabel` (e.g., "Kanha • Mukki • Morning") for PA sightings.
+  - **Grid Privacy**: Implemented 10km deterministic grid SNAP for outside sightings (`publicGridId`).
+- **Privacy Hardening**:
+  - Expanded `PrivacyInterceptor` to strip `boundary`, `location`, and `geometry` fields globally.
+
+**Mobile Changes**:
+
+- **Location Type Selector**: Added toggle between "Inside Protected Area" and "Outside Protected Area".
+- **Conditional UI**:
+  - Inside: Dropdowns for Park, Gate, and Safari Session.
+  - Outside: "Get My Location" button with real GPS fetching (via `geolocator`).
+- **Response Handling**: Updated `MySightingsScreen` to display the new coarse `publicAreaLabel`.
+
+**Files touched**:
+
+- `services/api/src/places/places.controller.ts`
+- `services/api/src/places/places.service.ts`
+- `services/api/src/sightings/sightings.service.ts`
+- `services/api/src/sightings/entities/sighting.entity.ts`
+- `services/api/src/sightings/dto/sighting.dto.ts`
+- `services/api/src/common/interceptors/privacy.interceptor.ts`
+- `apps/mobile/lib/screens/add_sighting_screen.dart`
+- `apps/mobile/lib/screens/my_sightings_screen.dart`
+- `COMPLETE_DOCUMENTATION.md`
+
+**PR Link**: [https://github.com/aneel3692001/wildlog/pull/43](https://github.com/aneel3692001/wildlog/pull/43)
+
 ### [0.2.4] — 2025-12-23 {#v0-2-4}
 
 **Summary**: Stabilization and Hardening of MVP Slice.

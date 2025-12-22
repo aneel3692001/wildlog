@@ -43,10 +43,7 @@ class MySightingsScreen extends ConsumerWidget {
               final s = sightings[index];
               final species = s['species']?['commonName'] ?? 'Unknown Species';
               final date = DateTime.parse(s['observedAt']).toLocal();
-              final location = s['publicAreaLabel'] ??
-                  (s['protectedArea'] != null
-                      ? "${s['protectedArea']['name']}, ${s['protectedArea']['state']}"
-                      : "Unknown Location");
+              final location = s['publicAreaLabel'] ?? "Unknown Location";
 
               return Card(
                 // ignore: deprecated_member_use

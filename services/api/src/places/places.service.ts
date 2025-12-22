@@ -14,13 +14,34 @@ export class PlacesService {
   ) {}
 
   findAllProtectedAreas() {
-    return this.paRepo.find({ order: { name: 'ASC' } });
+    return this.paRepo.find({ 
+      select: ['id', 'name', 'type', 'state'],
+      order: { name: 'ASC' } 
+    });
   }
 
   findGatesByProtectedArea(paId: string) {
     return this.gateRepo.find({ 
       where: { protectedArea: { id: paId } },
+      select: ['id', 'name'],
       order: { name: 'ASC' } 
     });
+  }
+
+  async findOne(id: string) {
+    return this.paRepo.findOne({ where: { id } });
+  }
+
+  async findGate(id: string) {
+    return this.gateRepo.findOne({ 
+      where: { id }, 
+      relations: ['protectedArea'] 
+    });
+  }
+
+  async findContainingPA(lat: number, lng: number) {
+    return this.paRepo.createQueryBuilder('pa')
+      .where('ST_Contains(pa.boundary, ST_SetSRID(ST_Point(:lng, :lat), 4326))', { lng, lat })
+      .getOne();
   }
 }

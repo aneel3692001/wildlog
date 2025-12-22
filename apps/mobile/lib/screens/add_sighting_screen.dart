@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
+import 'package:geolocator/geolocator.dart';
 import '../services/api_service.dart';
 
 class AddSightingScreen extends ConsumerStatefulWidget {
@@ -20,6 +21,8 @@ class _AddSightingScreenState extends ConsumerState<AddSightingScreen> {
   String? _selectedSession;
   int _count = 1;
   String? _notes;
+  double? _latitude;
+  double? _longitude;
   bool _isSubmitting = false;
 
   List<dynamic> _speciesList = [];
@@ -38,6 +41,48 @@ class _AddSightingScreenState extends ConsumerState<AddSightingScreen> {
   void initState() {
     super.initState();
     _loadMetadata();
+  }
+
+  Future<void> _getCurrentLocation() async {
+    bool serviceEnabled;
+    LocationPermission permission;
+
+    serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Location services are disabled.')));
+      }
+      return;
+    }
+
+    permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text('Location permissions are denied.')));
+        }
+        return;
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Location permissions are permanently denied.')));
+      }
+      return;
+    }
+
+    final position = await Geolocator.getCurrentPosition();
+    if (mounted) {
+      setState(() {
+        _latitude = position.latitude;
+        _longitude = position.longitude;
+      });
+    }
   }
 
   Future<void> _loadMetadata() async {
@@ -78,6 +123,11 @@ class _AddSightingScreenState extends ConsumerState<AddSightingScreen> {
           content: Text('Please select Park, Gate, and Session')));
       return;
     }
+    if (!_isInsidePark && (_latitude == null || _longitude == null)) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Please get your location coordinates')));
+      return;
+    }
 
     setState(() => _isSubmitting = true);
 
@@ -94,8 +144,8 @@ class _AddSightingScreenState extends ConsumerState<AddSightingScreen> {
           'protectedAreaGateId': _selectedGate,
           'safariSession': _selectedSession,
         } else ...{
-          'latitude': 22.33, // TODO: Get actual GPS
-          'longitude': 80.61,
+          'latitude': _latitude,
+          'longitude': _longitude,
         },
       };
 
@@ -193,6 +243,23 @@ class _AddSightingScreenState extends ConsumerState<AddSightingScreen> {
                       .toList(),
                   onChanged: (val) => setState(() => _selectedSession = val),
                 ),
+              ] else ...[
+                OutlinedButton.icon(
+                  onPressed: _getCurrentLocation,
+                  icon: const Icon(Icons.my_location),
+                  label: const Text('Get My Location'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 56),
+                  ),
+                ),
+                if (_latitude != null && _longitude != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8.0),
+                    child: Text(
+                      'Location: ${_latitude!.toStringAsFixed(4)}, ${_longitude!.toStringAsFixed(4)}',
+                      style: const TextStyle(color: Colors.grey),
+                    ),
+                  ),
               ],
               const SizedBox(height: 16),
               TextFormField(

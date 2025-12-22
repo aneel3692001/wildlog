@@ -59,11 +59,11 @@ export class Sighting {
 
   @ManyToOne(() => ProtectedArea, { nullable: true })
   @JoinColumn({ name: 'protected_area_id' })
-  protectedArea: ProtectedArea;
+  protectedArea: ProtectedArea | null;
 
   @ManyToOne(() => Gate, { nullable: true })
   @JoinColumn({ name: 'gate_id' })
-  gate: Gate;
+  gate: Gate | null;
 
   @Column({
     name: 'safari_session',
@@ -71,7 +71,7 @@ export class Sighting {
     enum: SafariSession,
     nullable: true,
   })
-  safariSession: SafariSession;
+  safariSession: SafariSession | null;
 
   @Column({ name: 'raw_lat', type: 'double precision', nullable: true })
   rawLat: number;
@@ -90,7 +90,7 @@ export class Sighting {
   rawPoint: any;
 
   @Column({ name: 'public_grid_id', nullable: true })
-  publicGridId: string;
+  publicGridId: string | null;
 
   @Column({ name: 'public_area_label', nullable: true })
   publicAreaLabel: string; // e.g., "Kanha - Khatia - Morning"

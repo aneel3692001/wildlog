@@ -25,8 +25,12 @@ export class PrivacyInterceptor implements NestInterceptor {
       return data.map((item) => this.stripSensitiveFields(item));
     }
 
-    // Strict removal of raw coordinate fields
-    const sensitiveFields = ['rawLat', 'rawLng', 'rawPoint', 'raw_lat', 'raw_lng', 'raw_point'];
+    // Strict removal of raw coordinate and boundary fields
+    const sensitiveFields = [
+      'rawLat', 'rawLng', 'rawPoint', 
+      'raw_lat', 'raw_lng', 'raw_point',
+      'boundary', 'location', 'geometry'
+    ];
     
     // Check if this object contains any sensitive fields
     const hasSensitive = sensitiveFields.some(field => field in data);

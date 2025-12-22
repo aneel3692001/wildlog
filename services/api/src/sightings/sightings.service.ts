@@ -12,6 +12,7 @@ import { StorageService } from '../storage/storage.service';
 import { RequestUser } from '../auth/interfaces/jwt-payload.interface';
 import { randomUUID } from 'crypto';
 import { SpeciesService } from '../species/species.service';
+import { PlacesService } from '../places/places.service';
 
 @Injectable()
 export class SightingsService {
@@ -28,6 +29,7 @@ export class SightingsService {
     private mediaQueue: Queue,
     private storageService: StorageService,
     private speciesService: SpeciesService,
+    private placesService: PlacesService,
   ) {}
 
   async getHotspots(speciesId?: string, window: string = '7d') {
@@ -53,7 +55,9 @@ export class SightingsService {
 
     const species = await this.speciesService.findOne(createSightingDto.speciesId);
     if (!species) {
-      this.logger.warn(`Sighting rejected: Invalid species ID ${createSightingDto.speciesId} by user ${user.userId}`);
+      this.logger.warn(
+        `Sighting rejected: Invalid species ID ${createSightingDto.speciesId} by user ${user.userId}`,
+      );
       throw new NotFoundException('Species not found');
     }
 
@@ -66,45 +70,97 @@ export class SightingsService {
       behaviorTags: createSightingDto.behaviorTags,
       observedAt: observedAt,
       notes: createSightingDto.notes,
-      locationType: createSightingDto.isInsideProtectedArea ? SightingLocationType.PROTECTED_AREA : SightingLocationType.NON_PROTECTED,
-      isInsideProtectedArea: createSightingDto.isInsideProtectedArea || false,
-      safariSession: createSightingDto.safariSession as SafariSession,
     });
 
-    if (createSightingDto.latitude && createSightingDto.longitude) {
-      if (Math.abs(createSightingDto.latitude) > 90 || Math.abs(createSightingDto.longitude) > 180) {
-        this.logger.warn(`Sighting rejected: Invalid coordinates [${createSightingDto.latitude}, ${createSightingDto.longitude}] by user ${user.userId}`);
-        throw new BadRequestException('Invalid coordinates');
+    const isPA = createSightingDto.isInsideProtectedArea;
+    sighting.locationType = isPA
+      ? SightingLocationType.PROTECTED_AREA
+      : SightingLocationType.NON_PROTECTED;
+    sighting.isInsideProtectedArea = isPA;
+
+    if (isPA) {
+      // Conservation Logic: PROTECTED_AREA
+      if (
+        !createSightingDto.protectedAreaId ||
+        !createSightingDto.protectedAreaGateId ||
+        !createSightingDto.safariSession
+      ) {
+        throw new BadRequestException(
+          'Park, Gate, and Safari Session are required for Protected Area sightings',
+        );
       }
 
-      sighting.rawLat = createSightingDto.latitude;
-      sighting.rawLng = createSightingDto.longitude;
-      sighting.rawPoint = {
-        type: 'Point',
-        coordinates: [createSightingDto.longitude, createSightingDto.latitude],
-      };
+      const pa = await this.placesService.findOne(
+        createSightingDto.protectedAreaId,
+      );
+      const gate = await this.placesService.findGate(
+        createSightingDto.protectedAreaGateId,
+      );
 
-      if (!createSightingDto.isInsideProtectedArea && !sighting.publicAreaLabel) {
-        const lat = createSightingDto.latitude.toFixed(1);
-        const lng = createSightingDto.longitude.toFixed(1);
-        sighting.publicAreaLabel = `Grid [${lat}, ${lng}]`;
+      if (!pa || !gate || gate.protectedArea.id !== pa.id) {
+        throw new BadRequestException('Invalid Park or Gate selection');
       }
-    }
 
-    if (createSightingDto.isInsideProtectedArea) {
-      if (!createSightingDto.protectedAreaId || !createSightingDto.protectedAreaGateId) {
-        this.logger.warn(`Sighting rejected: Missing PA/Gate for inside-PA sighting by user ${user.userId}`);
-        throw new BadRequestException('Park and Gate are mandatory for sightings inside protected areas');
+      sighting.protectedArea = pa;
+      sighting.gate = gate;
+      sighting.safariSession = createSightingDto.safariSession as SafariSession;
+      
+      const sessionLabel = sighting.safariSession.charAt(0) + sighting.safariSession.slice(1).toLowerCase();
+      sighting.publicAreaLabel = `${pa.name} • ${gate.name} • ${sessionLabel}`;
+      sighting.publicGridId = null;
+
+      // Acceptance of coordinates is allowed privately
+      if (createSightingDto.latitude && createSightingDto.longitude) {
+        this.setRawLocation(sighting, createSightingDto.latitude, createSightingDto.longitude);
       }
-      Object.assign(sighting, {
-        protectedArea: { id: createSightingDto.protectedAreaId },
-        gate: { id: createSightingDto.protectedAreaGateId },
-      });
+    } else {
+      // Conservation Logic: OUTSIDE (NON_PROTECTED)
+      if (!createSightingDto.latitude || !createSightingDto.longitude) {
+        throw new BadRequestException(
+          'Latitude and Longitude are required for sightings outside protected areas',
+        );
+      }
+
+      // Safety check: prevent accidental PA log without gate/session
+      const containingPA = await this.placesService.findContainingPA(
+        createSightingDto.latitude,
+        createSightingDto.longitude,
+      );
+      if (containingPA) {
+        throw new BadRequestException(
+          `This location lies inside ${containingPA.name}. Please log it using Park/Gate/Session.`,
+        );
+      }
+
+      this.setRawLocation(sighting, createSightingDto.latitude, createSightingDto.longitude);
+
+      // Deterministic 10km grid (~0.1 degrees)
+      const latGrid = Math.floor(createSightingDto.latitude * 10) / 10;
+      const lngGrid = Math.floor(createSightingDto.longitude * 10) / 10;
+      sighting.publicGridId = `G_${latGrid}_${lngGrid}`;
+      sighting.publicAreaLabel = `10km Grid Area`;
+
+      // Clear PA fields to be certain
+      sighting.protectedArea = null;
+      sighting.gate = null;
+      sighting.safariSession = null;
     }
 
     const saved = await this.sightingsRepo.save(sighting);
     this.logger.log(`Sighting created: ${saved.id} for user ${user.userId}`);
     return saved;
+  }
+
+  private setRawLocation(sighting: Sighting, lat: number, lng: number) {
+    if (Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+      throw new BadRequestException('Invalid coordinates');
+    }
+    sighting.rawLat = lat;
+    sighting.rawLng = lng;
+    sighting.rawPoint = {
+      type: 'Point',
+      coordinates: [lng, lat],
+    };
   }
 
   async presignMedia(sightingId: string, dto: PresignUploadDto, user: RequestUser) {
