@@ -27,7 +27,7 @@
     "@nestjs/platform-express": "^11.0.1",
     "@nestjs/schedule": "^6.1.0",
     "@nestjs/typeorm": "^11.0.0",
-    "bullmq": "^5.66.2",
+    "bullmq": "^5.66.5",
     "minio": "^8.0.6",
     "pg": "^8.16.3",
     "reflect-metadata": "^0.2.2",
